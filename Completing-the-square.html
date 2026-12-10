@@ -23,6 +23,9 @@
      √ can be typed sqrt; on-screen ± and √ buttons too.
      Radicals must be simplified (an equal but unsimplified answer gets
      a nudge and a retry, and is not counted as a miss).
+   • Levels 1–2: the first-try question asks for graphing form (typed in a
+     y = [ ] box with a ( )² key and a live preview) and the vertex. Both must
+     be right. A format slip (no ^2, standard form) is a nudge, not a miss.
    • Teacher mode shows every badge as earned on that device (for
      demos) and can reset progress.
    • A graph appears after each problem is finished.
@@ -167,6 +170,7 @@
   .mathfield input:focus{background:var(--mist)}
   .mathfield input.exp:focus{background:var(--maize)}
   .mathfield:focus-within{box-shadow:0 0 0 3px var(--maize)}
+  .mathfield input:focus-visible{outline:none;box-shadow:none}
   .mathfield.right{border-color:var(--good);background:#E7F4EC}
   .mathfield.right input{color:var(--good);font-weight:700}
   .mathfield.right input.exp{border-bottom:0;background:transparent}
@@ -174,7 +178,23 @@
   .mathfield input:disabled{color:var(--ink)}
   .mf-tip{font-size:.85rem;color:var(--muted);margin-top:4px}
   .mathfield.poly{padding:2px 8px}
-  .mathfield.poly input{width:9.5em;max-width:40vw}
+  .mathfield.poly{min-width:7em}
+  /* one-box math input */
+  .mathfield.mi{position:relative;align-items:center;padding:3px 10px;min-height:2.1em;cursor:text}
+  .mathfield.gff.mi{min-width:11em}
+  .mi-view{white-space:pre;font-size:1.2rem;line-height:1.5;color:var(--ink)}
+  .mathfield.poly .mi-view{font-size:1.15rem}
+  .mi-sup{font-size:.72em;line-height:0;vertical-align:.62em;position:relative}
+  .mi-ph{display:inline-block;position:relative;top:-.42em;width:.62em;height:.74em;margin:0 1px;border:1.5px dashed var(--navy);border-radius:3px;background:var(--maize-soft);vertical-align:baseline;line-height:.8em;text-align:center}
+  .mi-ph .mi-caret{height:.62em;vertical-align:middle}
+  .mathfield.mi{padding-top:8px;padding-bottom:4px}
+  .mi-caret{display:inline-block;width:2px;height:1.15em;margin:0 -1px;background:var(--navy);vertical-align:-.2em;animation:blink 1.05s steps(1) infinite}
+  .mi-sup .mi-caret{height:.95em;vertical-align:-.1em}
+  @keyframes blink{50%{opacity:0}}
+  .mi-hid{position:absolute;left:0;top:0;width:1px;height:100%;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;caret-color:transparent}
+  .mathfield.mi.right .mi-view{color:var(--good);font-weight:700}
+  .mathfield.poly input:not(.exp):focus, .mathfield.gff input:not(.exp):focus{background:transparent}
+  .mathfield.poly input.exp, .mathfield.gff input.exp{margin:0 1px}
   .polyshow,.solshow{font-size:1.15rem;font-weight:700;color:var(--good);white-space:nowrap}
   .polyprev{font-size:.95rem;color:var(--muted);min-height:1.4em;margin-top:2px}
   .polyprev b{color:var(--ink)}
@@ -183,6 +203,14 @@
   .mathfield.solf .br{font-weight:700;color:var(--navy);font-size:1.3em;line-height:1}
   .mathfield.solf input{width:11em;max-width:52vw;padding:0 4px}
   .solprev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:.95rem;color:var(--muted)}
+  .mathfield.gff{align-items:center;padding:2px 8px}
+  .key sup{font-size:.75em;line-height:1}
+  .brk{display:block;height:8px}
+  .mathfield.gff{min-width:10em}
+  .mathfield.gff input:not(.exp){font-size:1.2rem}
+  .first .line .solprev{margin:6px 0 10px}
+  .gf-note{margin:10px 0;padding:10px 12px;background:var(--maize-soft);border-left:5px solid var(--maize);border-radius:0 8px 8px 0;font-size:1.08rem}
+  .gf-note strong{color:var(--navy)}
   .key{background:var(--paper);color:var(--navy);border:2px solid var(--navy);border-radius:6px;padding:2px 12px;font-weight:700;font-size:1.05rem;min-width:2.6em}
   .key:hover{background:var(--mist)}
   .solprev .reads b{color:var(--ink)}
@@ -211,6 +239,30 @@
   .teacher input[type=password]{font:inherit;padding:8px 10px;border:2px solid var(--navy);border-radius:6px}
   .note{color:var(--muted);font-size:.95rem}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* Celebration */
+  .cel{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;
+    background:radial-gradient(ellipse at 50% 30%, #0B3A6B 0%, #00274C 55%, #001427 100%);overflow:auto}
+  .cel-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .cel-fx.over{z-index:2}
+  .cel-card{position:relative;z-index:1;max-width:540px;width:100%;background:var(--paper);border:5px solid var(--maize);border-radius:18px;
+    padding:22px 22px 18px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+  .cel-emblem{width:150px;height:auto;display:block;margin:0 auto}
+  .cel-eq{margin:4px 0 0;font-weight:700;color:var(--navy);font-size:1.05rem}
+  .cel-kicker{margin:12px 0 0;text-transform:uppercase;letter-spacing:.08em;font-size:.82rem;font-weight:700;color:var(--muted)}
+  .cel h2{font-size:clamp(1.6rem,6vw,2.2rem);margin:2px 0 10px;color:var(--navy)}
+  .cel-card p{margin:0 0 10px;text-align:left}
+  .cel-card .cel-eq, .cel-card .cel-kicker{text-align:center}
+  .cel-joke{background:var(--maize-soft);border-radius:8px;padding:8px 12px;font-size:.98rem}
+  .cel-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 14px}
+  .cel-badges .medal{width:48px;height:48px;font-size:.72rem}
+  .cel-btns{justify-content:center}
+  .cel-corner{transform-box:fill-box;transform-origin:center;opacity:0}
+  .cel-corner.go{animation:celDrop 1.1s .35s cubic-bezier(.25,1.5,.45,1) both, celGlow 1.6s 1.5s ease-in-out 2}
+  @keyframes celDrop{0%{opacity:0;transform:translate(34px,-120px) rotate(35deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+  @keyframes celGlow{50%{filter:drop-shadow(0 0 8px #FFCB05)}}
+  .shelf #celBtn, .shelf [data-cel]{margin-top:10px}
+  @media (prefers-reduced-motion:reduce){.cel-corner{opacity:1}}
 
   @media (max-width:600px){
     .ex-grid{grid-template-columns:1fr}
@@ -367,11 +419,11 @@ function parsePoly(raw){
   if(/^\(.*\)$/.test(s)) s = s.slice(1,-1);
   if(!s) return { empty: true };
   const parts = s.match(/[+-]?[^+-]+/g);
-  if(!parts || parts.join("") !== s) return { msg: `Use only numbers, x, ^, +, and ${MINUS}.` };
+  if(!parts || parts.join("") !== s) return { msg: `Use only numbers, x, exponents, +, and ${MINUS}.` };
   const c = [0,0,0];
   for(const t of parts){
     const m = t.match(/^([+-]?)(\d*)(x(\^?2)?)?$/);
-    if(!m || (!m[2] && !m[3])) return { msg: `“${t.replace(/-/g, MINUS)}” isn’t a term I can read.` };
+    if(!m || (!m[2] && !m[3])) return { msg: `“${t.replace(/-/g, MINUS).replace(/\^2/g, "²")}” isn’t a term I can read.` };
     const k = (m[1] === "-" ? -1 : 1) * (m[2] === "" ? 1 : parseInt(m[2], 10));
     c[m[3] ? (m[4] ? 0 : 1) : 2] += k;
   }
@@ -384,6 +436,30 @@ function polyText(c){
   if(!t.length) return "0";
   return t.map(([v,p], i) => i === 0 ? mono(v,p) : term(v, p === 2 ? "x^2" : p === 1 ? "x" : "")).join("");
 }
+
+/* ---- typed graphing form: a(x − h)^2 + k (also k + a(x − h)^2, and ax^2 + k when h = 0) ---- */
+function parseGF(raw){
+  let s = String(raw).replace(/[−–—]/g,"-").replace(/\s+/g,"").toLowerCase().replace(/²/g,"^2").replace(/\^\(2\)/g,"^2")
+    .replace(/^(y|f\(x\))=/,"").replace(/\*/g,"").replace(/\+-/g,"-").replace(/-\+/g,"-").replace(/--/g,"+");
+  if(!s) return { empty: true };
+  let m, a, inner, k;
+  if((m = s.match(/^([+-]?\d*)\(x([+-]\d+)?\)\^2([+-]\d+)?$/))){ a = m[1]; inner = m[2]; k = m[3]; }
+  else if((m = s.match(/^([+-]?\d+)([+-]\d*)\(x([+-]\d+)?\)\^2$/))){ k = m[1]; a = m[2]; inner = m[3]; }
+  else if((m = s.match(/^([+-]?\d*)x\^2([+-]\d+)?$/))){ a = m[1]; k = m[2]; }
+  else {
+    if(/\(x[+-]?\d*\)(?!\^)/.test(s) || /\)2/.test(s)) return { msg: "Don’t forget the square. Right after the parentheses, tap □^n and type 2." };
+    if(!/\(/.test(s) && parsePoly(s).c) return { msg: "That’s standard form. Write it in graphing form, with the squared binomial: a(x − h)^2 + k." };
+    return { msg: "Write it in graphing form: a number times a squared binomial, plus a number, like 2(x − 3)^2 + 1." };
+  }
+  const A = a === "" || a === "+" ? 1 : a === "-" ? -1 : Number(a);
+  if(!A) return { msg: "The number in front of the parentheses can’t be 0." };
+  return { a: A, h: inner ? -Number(inner) : 0, k: k ? Number(k) : 0 };
+}
+function gfPretty(raw){
+  const s = String(raw).replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/\^\((\d+)\)/g,"^$1").replace(/²/g,"^2").replace(/^(y|f\(x\))=/i,"");
+  return s.replace(/(?<=[^(^])([+-])/g, " $1 ").replace(/-/g, MINUS);
+}
+const gfTyped = (a, h, k) => `${a === 1 ? "" : a === -1 ? "-" : a}(x${h > 0 ? "-" + h : "+" + (-h)})^2${k ? (k > 0 ? "+" + k : k) : ""}`;   // used in testing
 
 /* ---- typed solution sets: {−2, 6}, {2 ± √3}, {2 + 4√3, 2 − 4√3} ---- */
 function parseSet(raw){
@@ -536,6 +612,8 @@ function vertexStep(h, k, label){
     hint: "The vertex is (h, k). In y = a(x − h)^2 + k, h is the opposite of the number in the binomial, and k is the number added at the end." };
 }
 
+const gfNote = (a, h, k) => ({ info: `§BThat’s graphing form:§b ${EQ(`y = ${vform(a,h,k)}`)}. In ${EQ("y = a(x − h)^2 + k")}, the vertex is (h, k).` });
+
 /* ---- Levels 1–2: Mr. Jackson's balance method (Finding the Vertex, Method 2A/2B) ---- */
 function squareSteps(a, b, c){
   if(a === 1){
@@ -557,7 +635,7 @@ function squareSteps(a, b, c){
     if(L !== 0) steps.push({ label: "Get y by itself. Add the opposite of the constant to both sides.", oneLine: true,
         parts: [`${leftL} + `, B(-L,{aria:"number added to the left side"}), ` = (${lin(h)})^2 + `, B(-L,{aria:"number added to the right side"})],
         hint: `The left side is ${leftL}. Add ${N(-L)} to both sides: ${N(L)} + ${P(-L)} = 0, which leaves y by itself.` });
-    steps.push(vertexStep(h, k, `Graphing form: y = ${vform(1,h,k)}. Write the vertex (h, k).`));
+    steps.push(gfNote(1, h, k), vertexStep(h, k, "Write the vertex (h, k)."));
     return steps;
   }
   const m = b/a, half = m/2, sq = half*half, A = clean(a*sq), L = clean(A - c), h = -half, k = -L;
@@ -583,7 +661,7 @@ function squareSteps(a, b, c){
   if(L !== 0) steps.push({ label: "Get y by itself. Add the opposite of the constant to both sides.", oneLine: true,
       parts: [`${leftL} + `, B(-L,{aria:"number added to the left side"}), ` = ${N(a)}(${lin(h)})^2 + `, B(-L,{aria:"number added to the right side"})],
       hint: `The left side is ${leftL}. Add ${N(-L)} to both sides: ${N(L)} + ${P(-L)} = 0, which leaves y by itself.` });
-  steps.push(vertexStep(h, k, `Graphing form: y = ${vform(a,h,k)}. Write the vertex (h, k).`));
+  steps.push(gfNote(a, h, k), vertexStep(h, k, "Write the vertex (h, k)."));
   return steps;
 }
 
@@ -611,7 +689,7 @@ function heightProblem(){
   const L = pick(LAUNCH), t0 = rint(1,4), b = 32*t0, c = pick(L.c), k = c + 16*t0*t0;
   const eq = `h(t) = ${swapVars(std(-16, b, c))}`, gf = `h(t) = ${swapVars(vform(-16, t0, k))}`;
   const ans = () => ["Maximum height: ", B(k,{aria:"maximum height in feet"}), " feet at t = ", B(t0,{aria:"time in seconds"}), " seconds"];
-  const steps = toVars(squareSteps(-16, b, c).slice(0, -1));
+  const steps = toVars(squareSteps(-16, b, c).slice(0, -2));
   steps.push({ label: `Graphing form: ${EQ(gf)}. Write the vertex.`,
     parts: ["(", B(t0,{aria:"time at the vertex"}), ", ", B(k,{aria:"height at the vertex"})] .concat(")"),
     hint: "The first number is the opposite of the number in the binomial. The second is the number added at the end." });
@@ -775,9 +853,9 @@ const LEVELS = [
     id: "vertex-a1",
     name: "Level 1: Find the vertex (a = 1)",
     badge: { name: "Square It", glyph: "( )^2" },
-    intro: "Move the constant, complete the square, and keep both sides balanced. Then read the vertex (h, k) from graphing form.",
+    intro: "Complete the square to write the equation in graphing form, y = (x − h)^2 + k, keeping both sides balanced. Then read the vertex (h, k).",
     example: {
-      prompt: "Find the vertex of y = x^2 + 6x + 5.",
+      prompt: "Write y = x^2 + 6x + 5 in graphing form and find its vertex.",
       rows: [
         { work: "y + (−5) = x^2 + 6x + 5 + (−5)", note: "Move the constant to the left side: add −5 to both sides." },
         { work: "y − 5 = x^2 + 6x + ___", note: "Leave a blank where the number that completes the square will go." },
@@ -791,8 +869,9 @@ const LEVELS = [
     },
     generate(){
       const b = 2*nz(-6,6), c = nz(-10,10), h = -b/2, k = c - (b/2)**2;
-      return { prompt: `Find the vertex of ${EQ(`y = ${std(1,b,c)}`)} by completing the square.`,
-        ask: { label: "Write the vertex.", parts: ["Vertex: (", B(h,{aria:"x-coordinate of the vertex"}), ", ", B(k,{aria:"y-coordinate of the vertex"}), ")"] },
+      return { prompt: `Complete the square to write ${EQ(`y = ${std(1,b,c)}`)} in graphing form and find its vertex.`,
+        ask: { label: "Write the equation in graphing form. Then write the vertex.",
+               parts: ["y = ", B({ gform: { a: 1, h, k } }, {aria:"graphing form"}), "Vertex: (", B(h,{aria:"x-coordinate of the vertex"}), ", ", B(k,{aria:"y-coordinate of the vertex"}), ")"] },
         steps: squareSteps(1, b, c),
         graph: { type: "parabola", a: 1, h, k, eq: `y = ${std(1,b,c)} = ${vform(1,h,k)}`, note: `Vertex: (${N(h)}, ${N(k)})` } };
     }
@@ -801,9 +880,9 @@ const LEVELS = [
     id: "vertex-a",
     name: "Level 2: Find the vertex (a ≠ 1)",
     badge: { name: "Square It: a ≠ 1", glyph: "a( )^2" },
-    intro: "Same balancing steps as Level 1, but factor a out of the right side first. Then complete the square inside the parentheses.",
+    intro: "Same balancing steps as Level 1, but factor a out of the right side first and complete the square inside the parentheses. Write graphing form, y = a(x − h)^2 + k, and the vertex.",
     example: {
-      prompt: "Find the vertex of y = 2x^2 − 8x + 5.",
+      prompt: "Write y = 2x^2 − 8x + 5 in graphing form and find its vertex.",
       rows: [
         { work: "y + (−5) = 2x^2 − 8x + 5 + (−5)", note: "Move the constant to the left side: add −5 to both sides." },
         { work: "y − 5 = 2(x^2 − 4x + ___)", note: "Factor a = 2 out of the right side. −8 ÷ 2 = −4, which is even. Leave a blank." },
@@ -819,8 +898,9 @@ const LEVELS = [
       let a, m;
       do { a = pick([2,-2,3,-3,4,-4]); m = 2*nz(-4,4); } while(Math.abs(a*m) > 24);
       const b = a*m, c = nz(-12,12), h = -m/2, k = c - a*(m/2)**2;
-      return { prompt: `Find the vertex of ${EQ(`y = ${std(a,b,c)}`)} by completing the square.`,
-        ask: { label: "Write the vertex.", parts: ["Vertex: (", B(h,{aria:"x-coordinate of the vertex"}), ", ", B(k,{aria:"y-coordinate of the vertex"}), ")"] },
+      return { prompt: `Complete the square to write ${EQ(`y = ${std(a,b,c)}`)} in graphing form and find its vertex.`,
+        ask: { label: "Write the equation in graphing form. Then write the vertex.",
+               parts: ["y = ", B({ gform: { a: a, h, k } }, {aria:"graphing form"}), "Vertex: (", B(h,{aria:"x-coordinate of the vertex"}), ", ", B(k,{aria:"y-coordinate of the vertex"}), ")"] },
         steps: squareSteps(a, b, c),
         graph: { type: "parabola", a, h, k, eq: `y = ${std(a,b,c)} = ${vform(a,h,k)}`, note: `Vertex: (${N(h)}, ${N(k)})` } };
     }
@@ -1049,6 +1129,7 @@ function parseNum(s){
 }
 function blankOK(val, spec){
   if(spec.solset) return setStatus(val, spec.solset).status === "ok";
+  if(spec.gform){ const q = parseGF(val); return q.a === spec.gform.a && q.h === spec.gform.h && q.k === spec.gform.k; }
   if(spec.poly){ const q = parsePoly(val); return !!q.c && q.c.every((v, i) => Math.abs(v - spec.poly[i]) < 1e-9); }
   if(spec.num !== undefined){ const x = parseNum(val); return !isNaN(x) && Math.abs(x - spec.num) < 1e-6; }
   const n = normTxt(val);
@@ -1056,86 +1137,247 @@ function blankOK(val, spec){
 }
 
 /* ---- exponent-box math field ---- */
+const MEASURE = document.createElement("canvas").getContext("2d");
 function mathField(onEnter, label){
   const wrap = document.createElement("span");
   wrap.className = "mathfield";
-  const size = inp => inp.style.width = Math.max(inp.classList.contains("exp") ? 1.5 : 1.6, inp.value.length + .6) + "ch";
-  function seg(isExp, after){
+  let last = null, lastPos = 0;                       // where the cursor was, so the on-screen keys know where to act
+  const size = inp => {                              // fit each box to its text (measured, so ( ) don't leave gaps)
+    if(!inp.isConnected){ inp.style.width = Math.max(inp.classList.contains("exp") ? 1.5 : 1.6, inp.value.length + .6) + "ch"; return; }
+    const cs = getComputedStyle(inp);
+    MEASURE.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const min = parseFloat(cs.fontSize) * (inp.classList.contains("exp") ? .9 : .8);
+    inp.style.width = Math.ceil(Math.max(min, MEASURE.measureText(inp.value).width + 3)) + "px";
+  };
+  const remember = inp => { last = inp; lastPos = inp.selectionStart ?? inp.value.length; };
+  const isExp = inp => inp.classList.contains("exp");
+  function nextBase(inp){ let n = inp.nextElementSibling; if(!n || isExp(n)) n = seg(false, inp); return n; }
+  /* raise to a power at the cursor: text after the cursor moves past the new exponent box */
+  function openExp(inp, pos){
+    if(isExp(inp)){ inp.focus(); return inp; }
+    pos = pos ?? inp.selectionStart ?? inp.value.length;
+    const right = inp.value.slice(pos);
+    inp.value = inp.value.slice(0, pos); size(inp);
+    const e = seg(true, inp);
+    if(right){ const r = seg(false, e); r.value = right; size(r); }
+    e.focus(); remember(e); return e;
+  }
+  /* typing + − ( ) or a space in an exponent drops back down to the base line */
+  function leaveExp(inp, carry){
+    const n = nextBase(inp);
+    n.value = carry + n.value; size(n); n.focus(); n.setSelectionRange(carry.length, carry.length); remember(n);
+  }
+  function seg(asExp, after){
     const inp = document.createElement("input");
     inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","off"); inp.spellcheck = false;
-    inp.setAttribute("aria-label", isExp ? "exponent" : label);
-    if(isExp) inp.classList.add("exp");
+    inp.setAttribute("aria-label", asExp ? "exponent" : label);
+    if(asExp) inp.classList.add("exp");
     after ? after.after(inp) : wrap.append(inp);
-    size(inp);
+    size(inp); requestAnimationFrame(() => size(inp));
+    inp.addEventListener("focus", () => size(inp));
+    ["focus","keyup","click","select"].forEach(t => inp.addEventListener(t, () => remember(inp)));
     inp.addEventListener("input", () => {
       wrap.classList.remove("wrong");
-      if(inp.value.includes("^")){
-        const [l, ...r] = inp.value.split("^");
-        inp.value = l; size(inp);
-        if(!isExp){ const e = seg(true, inp); e.value = r.join(""); size(e); e.focus(); }
+      if(inp.value.includes("^")){                    // keyboard ^ (also on phones): never shown, opens the exponent box
+        const at = inp.value.indexOf("^");
+        inp.value = inp.value.replace(/\^/g, "");
+        if(!asExp) openExp(inp, at); else size(inp);
         return;
       }
-      size(inp);
+      if(asExp){
+        const m = inp.value.search(/[^0-9a-z]/i);
+        if(m >= 0){ const carry = inp.value.slice(m); inp.value = inp.value.slice(0, m); size(inp); leaveExp(inp, carry); return; }
+      }
+      size(inp); remember(inp);
     });
     inp.addEventListener("keydown", ev => {
       if(ev.key === "Enter"){ ev.preventDefault(); onEnter(); return; }
-      if(ev.key === "^" && !isExp){ ev.preventDefault(); seg(true, inp).focus(); return; }
+      if(ev.key === "^" && !asExp){ ev.preventDefault(); openExp(inp); return; }
       const atEnd = inp.selectionStart === inp.value.length;
-      if(isExp && (ev.key === "ArrowRight" && atEnd || ev.key === "Tab" && !ev.shiftKey)){
+      if(asExp && (ev.key === "ArrowRight" && atEnd || ev.key === "Tab" && !ev.shiftKey)){
         ev.preventDefault();
-        let next = inp.nextElementSibling;
-        if(!next || next.classList.contains("exp")) next = seg(false, inp);
-        next.focus(); next.setSelectionRange(0,0);
+        const next = nextBase(inp);
+        next.focus(); next.setSelectionRange(0,0); remember(next);
         return;
       }
       if(ev.key === "Backspace" && inp.value === "" && inp.previousElementSibling){
         ev.preventDefault();
-        const prev = inp.previousElementSibling; inp.remove();
-        prev.focus(); prev.setSelectionRange(prev.value.length, prev.value.length);
+        const prev = inp.previousElementSibling, nxt = inp.nextElementSibling;
+        inp.remove();
+        if(nxt && !isExp(prev) && !isExp(nxt)){       // removing an exponent: join the base text around it
+          const L = prev.value.length; prev.value += nxt.value; nxt.remove(); size(prev);
+          prev.focus(); prev.setSelectionRange(L, L);
+        } else { prev.focus(); prev.setSelectionRange(prev.value.length, prev.value.length); }
+        remember(prev);
       }
     });
     return inp;
   }
   const first = seg(false);
   wrap.addEventListener("click", e => { if(e.target === wrap) wrap.lastElementChild.focus(); });
+  const target = () => (last && last.isConnected) ? last : first;
+  const cursorIn = t => document.activeElement === t ? [t.selectionStart, t.selectionEnd] : [Math.min(lastPos, t.value.length), Math.min(lastPos, t.value.length)];
   return {
     el: wrap,
     focus: () => first.focus(),
-    value: () => [...wrap.children].map(i => i.classList.contains("exp") ? (i.value ? `^(${i.value})` : "") : i.value).join(""),
+    value: () => [...wrap.children].map(i => isExp(i) ? (i.value ? `^(${i.value})` : "") : i.value).join(""),
     mark: ok => { wrap.classList.toggle("right", ok); wrap.classList.toggle("wrong", !ok);
                   if(ok) [...wrap.children].forEach(i => i.disabled = true); },
-    disable: () => [...wrap.children].forEach(i => i.disabled = true)
+    disable: () => [...wrap.children].forEach(i => i.disabled = true),
+    insert(text, back = 0){                           // on-screen key: put text at the cursor
+      let t = target();
+      if(isExp(t)){ t = nextBase(t); t.setSelectionRange(0, 0); lastPos = 0; }
+      const [p0, p1] = cursorIn(t);
+      t.setRangeText(text, p0, p1, "end"); size(t);
+      t.focus(); const c = t.selectionStart - back; t.setSelectionRange(c, c); remember(t);
+      wrap.classList.remove("wrong");
+    },
+    power(){                                          // on-screen key: open an exponent box at the cursor
+      const t = target();
+      openExp(t, isExp(t) ? undefined : cursorIn(t)[0]);
+    }
   };
 }
 
-/* ---- typed polynomial box ---- */
-function polyField(onEnter, label, v){
-  const wrap = document.createElement("span");
-  wrap.className = "mathfield poly";
-  const inp = document.createElement("input");
-  inp.type = "text"; inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","off");
-  inp.spellcheck = false; inp.setAttribute("aria-label", label);
-  const showEl = document.createElement("span"); showEl.className = "polyshow"; showEl.hidden = true;
-  wrap.append(inp, showEl);
-  const prev = document.createElement("div");
-  prev.className = "polyprev"; prev.setAttribute("aria-live", "polite");
-  inp.addEventListener("input", () => {
-    wrap.classList.remove("wrong");
-    const q2 = parsePoly(v ? inp.value.replace(/t/gi, "x") : inp.value);
-    prev.innerHTML = q2.c ? `Reads as: <b class="nw">${fmt(v ? swapVars(polyText(q2.c)) : polyText(q2.c))}</b>` : "";
+/* ---- on-screen keys under a field (focus stays in the field) ---- */
+const KEY_PAREN = mf => ["( )", "Insert parentheses", () => mf.insert("()", 1)];
+const KEY_POWER = mf => ["□<sup>n</sup>", "Raise to a power", () => mf.power()];
+function keyRow(keys, tip){
+  const row = document.createElement("div"); row.className = "solprev";
+  keys.forEach(([html, al, fn]) => {
+    const kb = document.createElement("button"); kb.type = "button"; kb.className = "key"; kb.innerHTML = html; kb.setAttribute("aria-label", al);
+    kb.addEventListener("mousedown", e => e.preventDefault());
+    kb.onclick = fn; row.append(kb);
   });
-  inp.addEventListener("keydown", ev => { if(ev.key === "Enter"){ ev.preventDefault(); onEnter(); } });
-  wrap.addEventListener("click", () => inp.focus());
+  if(tip){ const r = document.createElement("span"); r.className = "reads"; r.innerHTML = tip; row.append(r); }
+  return row;
+}
+
+/* ---- math box: one box that shows the expression as finished math while you type ----
+   (x + 6)² − 40 with a raised 2, real minus signs and spacing. A hidden input
+   takes the keystrokes (so phone keyboards work); the box draws tokens + a cursor.
+   □ⁿ (or ^ on the keyboard) raises what you type next; + − ( ) bring you back down. */
+const SENT = "​";
+function mathInput(onEnter, label){
+  const wrap = document.createElement("span");
+  wrap.className = "mathfield mi";
+  const view = document.createElement("span"); view.className = "mi-view"; view.setAttribute("aria-hidden", "true");
+  const hid = document.createElement("input");
+  hid.className = "mi-hid"; hid.setAttribute("autocomplete","off"); hid.setAttribute("autocapitalize","off");
+  hid.setAttribute("autocorrect","off"); hid.spellcheck = false; hid.setAttribute("aria-label", label); hid.value = SENT;
+  const sr = document.createElement("span"); sr.className = "sr"; sr.setAttribute("aria-live","polite");
+  wrap.append(view, hid, sr);
+  let toks = [], caret = 0, sup = false, off = false;
+  const isSup = i => !!(toks[i] && toks[i].sup);
+  const value = () => { let out = "", run = "";
+    toks.forEach(t => { if(t.sup) run += t.ch; else { if(run){ out += `^(${run})`; run = ""; } out += t.ch; } });
+    return out + (run ? `^(${run})` : ""); };
+  function render(){
+    const focused = wrap.classList.contains("focus") && !off;
+    const items = [];
+    for(let i = 0; i <= toks.length; i++){
+      if(i === caret && focused) items.push({ caret: true, sup });
+      if(i < toks.length) items.push({ t: toks[i], i });
+    }
+    let html = "", inSup = false, supHasTok = false, supStart = 0;
+    const open = () => { inSup = true; supHasTok = false; supStart = html.length; html += "\u0001"; };
+    const close = () => { const tag = supHasTok ? ['<sup class="mi-sup">', "</sup>"] : ['<span class="mi-ph">', "</span>"];
+      html = html.slice(0, supStart) + tag[0] + html.slice(supStart + 1) + tag[1]; inSup = false; };
+    items.forEach(it => {
+      const wantSup = it.caret ? it.sup : it.t.sup;
+      if(wantSup && !inSup) open(); else if(!wantSup && inSup) close();
+      if(it.caret){ html += '<span class="mi-caret"></span>'; return; }
+      if(inSup) supHasTok = true;
+      const c = it.t.ch, prev = toks[it.i - 1];
+      let shown = c === "-" ? MINUS : c;
+      if(!it.t.sup && (c === "+" || c === "-") && prev && prev.ch !== "(") shown = ` ${shown} `;
+      html += `<span class="mi-t" data-i="${it.i}">${esc(shown)}</span>`;
+    });
+    if(inSup) close();
+    view.innerHTML = html || (focused ? "" : "&nbsp;");
+    sr.textContent = gfPretty(value()).replace(/\^(\d+)/g, " to the power $1");
+  }
+  const changed = () => { wrap.classList.remove("wrong"); render(); };
+  function put(ch, asSup){ toks.splice(caret, 0, { ch, sup: asSup }); caret++; }
+  function typeChar(ch){
+    if(ch === "−" || ch === "–") ch = "-";
+    if(ch === "²"){ put("2", true); sup = false; return; }
+    if(ch === "^"){ sup = !sup; return; }
+    if(ch === "X") ch = "x";
+    if(!/^[0-9a-z+\-().]$/i.test(ch)) return;
+    if(sup && /^[0-9a-z]$/i.test(ch)){ put(ch, true); return; }
+    sup = false; put(ch, false);
+  }
+  function back(){
+    if(sup && !isSup(caret - 1)){ sup = false; return; }   // first, close an empty raised box
+    if(caret === 0) return;
+    toks.splice(caret - 1, 1); caret--;
+    sup = isSup(caret - 1) && (sup || isSup(caret));
+  }
+  const settle = () => { sup = isSup(caret - 1) && isSup(caret); };
+  hid.addEventListener("keydown", ev => {
+    if(off) return;
+    const k = ev.key;
+    if(k === "Enter"){ ev.preventDefault(); onEnter(); return; }
+    if(k === "Backspace"){ ev.preventDefault(); back(); changed(); return; }
+    if(k === "ArrowLeft"){ ev.preventDefault(); if(sup && !isSup(caret - 1)) sup = false; else if(caret > 0){ caret--; settle(); } render(); return; }
+    if(k === "ArrowRight"){ ev.preventDefault(); if(sup && !isSup(caret)) sup = false; else if(caret < toks.length){ caret++; settle(); } render(); return; }
+    if(k === "Home"){ ev.preventDefault(); caret = 0; sup = false; render(); return; }
+    if(k === "End"){ ev.preventDefault(); caret = toks.length; sup = false; render(); return; }
+    if(k === "^"){ ev.preventDefault(); sup = !sup; render(); return; }
+  });
+  hid.addEventListener("input", () => {
+    if(off) return;
+    const v = hid.value;
+    if(!v.includes(SENT)) back();                        // phone keyboards: backspace deletes the placeholder
+    else [...v.replace(SENT, "")].forEach(typeChar);
+    hid.value = SENT; hid.setSelectionRange(1, 1);
+    changed();
+  });
+  hid.addEventListener("focus", () => { wrap.classList.add("focus"); hid.setSelectionRange(1, 1); render(); });
+  hid.addEventListener("blur", () => { wrap.classList.remove("focus"); render(); });
+  wrap.addEventListener("mousedown", ev => {
+    if(off) return;
+    ev.preventDefault();
+    const t = ev.target.closest(".mi-t");
+    if(t){ const r = t.getBoundingClientRect(), i = +t.dataset.i; caret = i + (ev.clientX > r.left + r.width/2 ? 1 : 0); }
+    else caret = toks.length;
+    settle(); hid.focus(); render();
+  });
+  render();
   return {
-    el: wrap, preview: prev,
-    focus: () => inp.focus(),
-    value: () => v ? inp.value.replace(/t/gi, "x") : inp.value,
-    mark: ok => {
-      wrap.classList.toggle("right", ok); wrap.classList.toggle("wrong", !ok);
-      if(ok){ const pt = polyText(parsePoly(v ? inp.value.replace(/t/gi, "x") : inp.value).c); showEl.innerHTML = fmt(v ? swapVars(pt) : pt); showEl.hidden = false; inp.hidden = true; inp.disabled = true; prev.remove(); }
-    },
-    disable: () => { inp.disabled = true; }
+    el: wrap,
+    focus: () => hid.focus(),
+    value,
+    mark: ok => { wrap.classList.toggle("right", ok); wrap.classList.toggle("wrong", !ok); if(ok){ off = true; hid.disabled = true; render(); } },
+    disable: () => { off = true; hid.disabled = true; render(); },
+    insert(text, backN = 0){ if(off) return; sup = false; [...text].forEach(ch => put(ch, false)); caret -= backN; hid.focus(); changed(); },
+    power(){ if(off) return; sup = !sup; hid.focus(); render(); }
   };
+}
+
+/* ---- typed polynomial box (exponents in a raised box, never a ^) ---- */
+function polyField(onEnter, label, v){
+  const mf = mathInput(onEnter, label);
+  mf.el.classList.add("poly");
+  const prev = keyRow([KEY_POWER(mf)]);
+  const show = document.createElement("span"); show.className = "polyshow";
+  const val = () => v ? mf.value().replace(/t/gi, "x") : mf.value();
+  return { ...mf, preview: prev, value: val,
+    mark: ok => { mf.mark(ok); if(ok){ const pt = polyText(parsePoly(val()).c); show.innerHTML = fmt(v ? swapVars(pt) : pt); mf.el.replaceChildren(show); prev.remove(); } },
+    disable: () => { mf.disable(); prev.querySelectorAll("button").forEach(b => b.disabled = true); } };
+}
+
+/* ---- graphing-form box: y = [ … ] with ( ) and raise-to-a-power keys ---- */
+function gformField(onEnter, label){
+  const mf = mathInput(onEnter, label);
+  mf.el.classList.add("gff");
+  const prev = keyRow([KEY_PAREN(mf), KEY_POWER(mf)],
+    `Tap <strong>( )</strong> for parentheses and <strong>□<sup>n</sup></strong> to raise to a power, then type the 2. Typing + or − brings you back down.`);
+  const show = document.createElement("span"); show.className = "solshow";
+  return { ...mf, preview: prev,
+    mark: ok => { mf.mark(ok); if(ok){ show.innerHTML = fmt(gfPretty(mf.value())); mf.el.replaceChildren(show); prev.remove(); } },
+    disable: () => { mf.disable(); prev.querySelectorAll("button").forEach(b => b.disabled = true); } };
 }
 
 /* ---- solution-set box: { ... } with ± and √ keys and a live preview ---- */
@@ -1338,7 +1580,8 @@ function shelfHTML(){
   return `<section class="shelf" aria-label="Badges">
     <h2>Your badges</h2>
     <ul>${LEVELS.map(l => `<li class="${shown(l.id) ? "on" : ""}">${medal(l, shown(l.id))}<span>${fmt(l.badge.name)}${shown(l.id) ? "" : '<span class="sr"> (not earned yet)</span>'}</span></li>`).join("")}</ul>
-    <p class="count">${got} of ${LEVELS.length} badges earned</p></section>`;
+    <p class="count">${got} of ${LEVELS.length} badges earned</p>
+    ${got === LEVELS.length ? `<button class="btn" id="celBtn" data-cel>Celebrate again</button>` : ""}</section>`;
 }
 
 /* ---- views ---- */
@@ -1356,6 +1599,7 @@ function showMap(){
   selectTab("L"); refreshFlag();
   app.innerHTML = shelfHTML() +
     `<p class="lead">Every level is open. Solve ${NEED} problems correctly on the first try to earn a level’s badge.</p><ul class="levels"></ul>`;
+  const cb = app.querySelector("[data-cel]"); if(cb) cb.onclick = showCelebration;
   const ul = app.querySelector("ul.levels");
   LEVELS.forEach(lv => {
     const li = document.createElement("li");
@@ -1431,9 +1675,9 @@ function showLevel(id){
         const e = document.createElement("span"); e.className = "echo"; e.dataset.echo = p.echo; e.textContent = "?";
         el.append(e);
       } else if(p.blank){
-        const mf = p.solset ? solsetField(onEnter, p.aria, p.solset) : p.poly ? polyField(onEnter, p.aria, p.v) : mathField(onEnter, p.aria || `blank ${blanks.length + 1}`);
+        const mf = p.gform ? gformField(onEnter, p.aria) : p.solset ? solsetField(onEnter, p.aria, p.solset) : p.poly ? polyField(onEnter, p.aria, p.v) : mathField(onEnter, p.aria || `blank ${blanks.length + 1}`);
         blanks.push({ spec: p, mf, ok: false, used: false });
-        el.append(mf.el);
+        el.append(mf.el); if(p.gform){ const br = document.createElement("span"); br.className = "brk"; el.append(mf.preview, br); }
       }
     });
   }
@@ -1444,12 +1688,12 @@ function showLevel(id){
     div.className = "step" + (cls ? " " + cls : "");
     const polyPart = st.parts.find(p => p && p.poly), hasPoly = !!polyPart, pv = (polyPart && polyPart.v) || "x";
     div.innerHTML = `${st.note ? `<div class="chain-note">${fmt(st.note)}</div>` : ""}<div class="step-label">${fmt(st.label)}</div>${st.pre ? `<div class="pre"><span class="nw">${fmt(st.pre)}</span></div>` : ""}<div class="line"></div>
-      <div class="row act"></div>${hasPoly ? `<div class="mf-tip">Type ${pv}<sup>2</sup> as <strong>${pv}^2</strong> (Shift + 6, then 2). Terms can go in any order.</div>` : ""}
+      <div class="row act"></div>${hasPoly ? `<div class="mf-tip">For ${pv}<sup>2</sup>, type ${pv}, tap <strong>□<sup>n</sup></strong>, then type 2. Terms can go in any order.</div>` : ""}
       <div class="feedback" role="status" aria-live="polite"></div>`;
     const blanks = [], lineEl = div.querySelector(".line");
     const box = { div, blanks, lineEl, fb: div.querySelector(".feedback"), act: div.querySelector(".act"), onEnter: () => {} };
     renderParts(st.parts, lineEl, blanks, () => box.onEnter());
-    blanks.forEach(b => { if(b.mf.preview) lineEl.after(b.mf.preview); });
+    blanks.forEach(b => { if(b.mf.preview && !b.mf.preview.parentNode) lineEl.after(b.mf.preview); });
     lineEl.querySelectorAll("[data-echo]").forEach(e => {
       const src = blanks.find(b => b.spec.id === e.dataset.echo);
       if(src) src.mf.el.addEventListener("input", () => { const v = src.mf.value().trim(); e.innerHTML = v ? fmt(v.replace(/-/g, MINUS)) : "?"; });
@@ -1459,7 +1703,7 @@ function showLevel(id){
   /* grades every unfinished blank; returns {all, unsimp} */
   function grade(box){
     const vals = box.blanks.map(b => b.mf.value());
-    let unsimp = false;
+    let unsimp = false, fmtMsg = "";
     box.blanks.forEach((b, i) => {
       if(b.ok) return;
       const cands = b.spec.group ? box.blanks.filter(o => o.spec.group === b.spec.group) : [b];
@@ -1467,13 +1711,14 @@ function showLevel(id){
       if(hit){ hit.used = true; b.ok = true; b.mf.mark(true); }
       else {
         if(b.spec.solset && setStatus(vals[i], b.spec.solset).status === "unsimp") unsimp = true;
+        if(b.spec.gform){ const q = parseGF(vals[i]); if(q.msg) fmtMsg = q.msg; }
         b.mf.mark(false);
       }
     });
-    return { all: box.blanks.every(b => b.ok), unsimp, vals };
+    return { all: box.blanks.every(b => b.ok), unsimp, fmtMsg, vals };
   }
   const emptyBlank = box => box.blanks.some(b => !b.ok && normTxt(b.mf.value()) === "");
-  const say = t => fmt(t).replace("§TIP", ` Type a square with <strong>^2</strong> (Shift + 6, then 2).`);
+  const say = t => fmt(t).replace("§TIP", ` For a square, tap <strong>□<sup>n</sup></strong>, then type 2.`).replace("□<sup>n</sup>", "□<sup>n</sup>");
 
   /* ---- the first-try question ---- */
   function firstTry(p, work){
@@ -1496,6 +1741,10 @@ function showLevel(id){
         box.div.classList.add("ok"); chk.remove(); help.remove();
         box.fb.className = "feedback good"; box.fb.textContent = "Correct on the first try!";
         finishProblem(true);
+      } else if(r.fmtMsg){
+        box.fb.className = "feedback bad";
+        box.fb.innerHTML = `Not in graphing form yet. <span class="hint">${say(r.fmtMsg)}</span>`;
+        box.blanks.find(b => b.spec.gform).mf.focus();
       } else if(r.unsimp){
         box.fb.className = "feedback bad";
         box.fb.innerHTML = `Almost. <span class="hint">${say(unsimpMsg(box.blanks.find(b => b.spec.solset).spec.solset))}</span>`;
@@ -1515,6 +1764,12 @@ function showLevel(id){
     let k = 0;
     const doStep = () => {
       const st = steps[k];
+      if(st.info){                                      // a note, no typing: show it and move on
+        const d = document.createElement("div"); d.className = "gf-note"; d.innerHTML = fmt(st.info).replace("§B","<strong>").replace("§b","</strong>");
+        container.append(d); k++;
+        if(k < steps.length) doStep(); else finishProblem(false);
+        return;
+      }
       const box = buildStep(st);
       const btn = document.createElement("button"); btn.className = "btn"; btn.textContent = "Check";
       box.onEnter = () => {
@@ -1586,6 +1841,7 @@ function showLevel(id){
     const wb = app.querySelector("#winBox");
     const left = LEVELS.filter(l => !earned(l.id));
     if(!left.length){
+      setTimeout(showCelebration, 600);
       wb.innerHTML = `<div class="win final" role="status"><h2>Every badge earned</h2>
         <p>You can complete the square to find a vertex, write a circle in graphing form, and solve quadratics.</p>
         ${shelfHTML()}<div class="row"><button class="btn alt" data-map>Back to levels</button></div></div>`;
@@ -1595,9 +1851,127 @@ function showLevel(id){
         <div class="row"><button class="btn alt" data-map>Back to levels</button></div></div></div>`;
     }
     wb.querySelector("[data-map]").onclick = showMap;
+    const cb = wb.querySelector("[data-cel]"); if(cb){ cb.removeAttribute("id"); cb.onclick = showCelebration; }
   }
 
   nextProblem();
+}
+
+/* =================================================================
+   CELEBRATION: every badge earned. Fireworks that burst into little
+   squares, and algebra tiles where the 9 drops in to complete the square.
+   ================================================================= */
+const CEL_EMBLEM = `<svg class="cel-emblem" viewBox="0 0 200 182" role="img"
+    aria-label="Algebra tiles: an x squared tile and two 3x tiles, then a 9 tile drops into the corner to complete the square. x squared plus 6x plus 9 equals x plus 3, squared.">
+  <rect x="20" y="8" width="110" height="110" rx="5" fill="#00274C"/>
+  <text x="75" y="74" text-anchor="middle" fill="#fff" font-size="32" font-weight="700" font-family="Atkinson Hyperlegible, Segoe UI, sans-serif">x<tspan dy="-12" font-size="19">2</tspan></text>
+  <rect x="134" y="8" width="46" height="110" rx="5" fill="#1B3A5C"/>
+  <text x="157" y="70" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="Atkinson Hyperlegible, Segoe UI, sans-serif">3x</text>
+  <rect x="20" y="122" width="110" height="46" rx="5" fill="#1B3A5C"/>
+  <text x="75" y="152" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="Atkinson Hyperlegible, Segoe UI, sans-serif">3x</text>
+  <rect class="cel-slot" x="134" y="122" width="46" height="46" rx="5" fill="none" stroke="#00274C" stroke-width="2" stroke-dasharray="5 4"/>
+  <g class="cel-corner">
+    <rect x="134" y="122" width="46" height="46" rx="5" fill="#FFCB05" stroke="#00274C" stroke-width="2.5"/>
+    <text x="157" y="153" text-anchor="middle" fill="#00274C" font-size="22" font-weight="700" font-family="Atkinson Hyperlegible, Segoe UI, sans-serif">9</text>
+  </g>
+</svg>`;
+let stopFx = null;
+function fireworks(canvas, ms, card){
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0;
+  const resize = () => { const d = Math.min(2, window.devicePixelRatio || 1); W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W*d; canvas.height = H*d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  resize(); window.addEventListener("resize", resize);
+  const COLORS = ["#FFCB05", "#FFE27A", "#FFFFFF", "#8EC5FF", "#FFB347"];
+  const rockets = [], bits = [], t0 = performance.now(); let last = -1e9, raf = 0, live = true;
+  const launchX = () => {                              // wide screens: aim for the open space beside the card
+    const r = card && card.getBoundingClientRect();
+    if(r && r.left >= 90 && W - r.right >= 90){
+      return Math.random() < .5 ? 20 + Math.random()*(r.left - 40) : r.right + 20 + Math.random()*(W - r.right - 40);
+    }
+    return W*(.12 + .76*Math.random());
+  };
+  const launch = () => rockets.push({ x: launchX(), y: H, vx: (Math.random() - .5)*1.4,
+    vy: -Math.sqrt(2*.12*H*(.42 + .3*Math.random())), c: pick(COLORS) });
+  function burst(r){
+    const n = 42 + rint(0, 22), sp = 2.4 + Math.random()*2.6;
+    for(let i = 0; i < n; i++){
+      const a = i/n*Math.PI*2 + Math.random()*.2, v = sp*(.55 + .45*Math.random());
+      bits.push({ x: r.x, y: r.y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, life: 1, s: 3 + Math.random()*3.5,
+        rot: Math.random()*Math.PI, vr: (Math.random() - .5)*.3, c: Math.random() < .7 ? r.c : pick(COLORS) });
+    }
+  }
+  function frame(now){
+    if(!live) return;
+    const t = now - t0;
+    if(t < ms && now - last > 330 + Math.random()*380){ launch(); if(Math.random() < .35) launch(); last = now; }
+    ctx.clearRect(0, 0, W, H);
+    for(let i = rockets.length - 1; i >= 0; i--){
+      const r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy += .12;
+      ctx.fillStyle = r.c; ctx.globalAlpha = 1; ctx.fillRect(r.x - 1.5, r.y - 1.5, 3, 6);
+      if(r.vy >= -.8){ burst(r); rockets.splice(i, 1); }
+    }
+    for(let i = bits.length - 1; i >= 0; i--){
+      const b = bits[i]; b.vx *= .985; b.vy = b.vy*.985 + .055; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= .0105;
+      if(b.life <= 0){ bits.splice(i, 1); continue; }
+      ctx.save(); ctx.globalAlpha = Math.min(1, b.life*1.4); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+      ctx.fillStyle = b.c; ctx.fillRect(-b.s/2, -b.s/2, b.s, b.s); ctx.restore();       // every spark is a little square
+    }
+    if(t < ms || rockets.length || bits.length) raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  return () => { live = false; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); ctx.clearRect(0, 0, W, H); };
+}
+function showCelebration(){
+  if(document.getElementById("celebrate")) return;
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const back = document.activeElement;
+  const ov = document.createElement("div");
+  ov.id = "celebrate"; ov.className = "cel";
+  ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "celTitle");
+  ov.innerHTML = `<canvas class="cel-fx" aria-hidden="true"></canvas>
+    <div class="cel-card">
+      ${CEL_EMBLEM}
+      <p class="cel-eq">${fmt("x^2 + 6x + 9 = (x + 3)^2")}</p>
+      <p class="cel-kicker">All ${LEVELS.length} badges earned</p>
+      <h2 id="celTitle">You Completed the Square!</h2>
+      <p>You took half, squared it, and kept both sides balanced every single time. That officially makes you a <strong>perfect square</strong>, and in math class, that’s the highest compliment there is.</p>
+      <p class="cel-joke">Your graphing form: ${fmt("⟦y = −(t − now)^2 + max⟧")}. Translation: you’re at the vertex, and it’s an all-time high.</p>
+      <div class="cel-badges">${LEVELS.map(l => `<span title="${esc(l.badge.name)}">${medal(l, true)}</span>`).join("")}</div>
+      <div class="row cel-btns">
+        <button class="btn" id="celClose">Back to the levels</button>
+        ${reduce ? "" : `<button class="btn alt" id="celAgain">More fireworks!</button>`}
+      </div>
+    </div>`;
+  document.body.append(ov);
+  document.body.style.overflow = "hidden";
+  const canvas = ov.querySelector(".cel-fx");
+  const card = ov.querySelector(".cel-card");
+  if(!reduce) stopFx = fireworks(canvas, 7000, card);
+  const sideRoom = () => { const r = card.getBoundingClientRect(); return r.left >= 90 && innerWidth - r.right >= 90; };
+  canvas.classList.toggle("over", !sideRoom());                 // phones: sparks fly over the card
+  const close = () => {
+    if(stopFx){ stopFx(); stopFx = null; }
+    ov.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", onKey);
+    showMap(); const b = document.getElementById("celBtn") || back; if(b && b.focus) b.focus();
+  };
+  const onKey = e => {
+    if(e.key === "Escape") close();
+    if(e.key === "Tab"){                                       // keep focus inside the dialog
+      const f = [...ov.querySelectorAll("button")], i = f.indexOf(document.activeElement);
+      if(e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+      else if(!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
+    }
+  };
+  document.addEventListener("keydown", onKey);
+  ov.querySelector("#celClose").onclick = close;
+  const again = ov.querySelector("#celAgain");
+  if(again) again.onclick = () => {
+    if(stopFx) stopFx(); stopFx = fireworks(canvas, 5000, card);
+    const g = ov.querySelector(".cel-corner"); g.classList.remove("go"); void g.getBoundingClientRect(); g.classList.add("go");
+  };
+  requestAnimationFrame(() => ov.querySelector(".cel-corner").classList.add("go"));
+  ov.querySelector("#celClose").focus();
 }
 
 async function sha256(text){
@@ -1612,7 +1986,8 @@ function showTeacher(){
     ${teacher ? `
       <p>Teacher mode is on. Every badge is shown as earned on this device only.</p>
       <div class="row"><button class="btn" id="off">Turn off teacher mode</button>
-      <button class="btn alt" id="reset">Reset progress on this device</button></div>
+      <button class="btn alt" id="reset">Reset progress on this device</button>
+      <button class="btn alt" id="preview">Preview the celebration</button></div>
       <p class="feedback" id="msg" role="status"></p>` : `
       <p>Every level is already open to students. Enter the passphrase to show every badge as earned on this device (for demonstrations) and to reset progress.</p>
       <div class="row"><input type="password" id="pw" aria-label="Passphrase">
@@ -1623,6 +1998,7 @@ function showTeacher(){
   const msg = document.getElementById("msg");
   if(teacher){
     document.getElementById("off").onclick = () => { teacher = false; save("teacher", false); showTeacher(); };
+    document.getElementById("preview").onclick = showCelebration;
     document.getElementById("reset").onclick = () => {
       progress = { completed: [], counts: {} }; save("progress", progress);
       msg.className = "feedback good"; msg.textContent = "Progress reset.";
