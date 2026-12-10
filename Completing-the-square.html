@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Completing the Square</title>
+<!--
+  ===================================================================
+  MR. JACKSON — BADGE ACTIVITY: COMPLETING THE SQUARE
+  Built from levelup-template.html and finding-the-vertex-of-quadratics.html
+  (Method 2A / 2B steps). Activity id: complete-the-square
+  -------------------------------------------------------------------
+  Decisions for this activity:
+   • Navy (#00274C) and maize (#FFCB05) theme.
+   • Every level is open from the start (no locking).
+   • A level's badge is earned after 3 first-try problems in total.
+     Each problem asks for the answer first. A correct first answer
+     counts. A wrong first answer (or "Walk me through it") opens the
+     fill-in-the-blank walkthrough; that problem doesn't count, but
+     nothing resets.
+   • Levels 5–8 take answers as a solution set typed in one box:
+     {−2, 6}, {2 ± √3}, or {2 + √3, 2 − √3}. ± can be typed +-,
+     √ can be typed sqrt; on-screen ± and √ buttons too.
+     Radicals must be simplified (an equal but unsimplified answer gets
+     a nudge and a retry, and is not counted as a miss).
+   • Teacher mode shows every badge as earned on that device (for
+     demos) and can reset progress.
+   • A graph appears after each problem is finished.
+  Self-contained: one file, no build step. Hosted on GitHub Pages,
+  embedded in Canvas via iframe.
+  ===================================================================
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#00274C;      /* headers, buttons, headings */
+    --navy-2:#1B3A5C;    /* hover, secondary navy */
+    --maize:#FFCB05;     /* badges, progress, focus, the vertex */
+    --maize-soft:#FFF4C2;/* commentary column, success panels */
+    --ink:#1A1F2B;
+    --muted:#4F5D6E;
+    --paper:#FFFFFF;
+    --mist:#EEF2F7;
+    --line:#C9D3E0;
+    --good:#1E7B45;
+    --bad:#B3261E;
+    --font:"Atkinson Hyperlegible", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);font-size:18px;line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--maize);outline-offset:2px;box-shadow:0 0 0 2px var(--navy)}
+  sup{font-size:.7em;line-height:0}
+  sub{font-size:.7em;line-height:0}
+
+  header{background:var(--navy);color:#fff;padding:18px 20px 0;border-bottom:6px solid var(--maize)}
+  header .in{max-width:900px;margin:0 auto}
+  header h1{margin:0;font-size:1.65rem;line-height:1.2}
+  header p{margin:4px 0 14px;color:#D6E0EC;font-size:1rem}
+  .tabs{display:flex;gap:4px}
+  .tab{background:transparent;color:#D6E0EC;border:0;padding:10px 16px;border-radius:8px 8px 0 0}
+  .tab[aria-selected="true"]{background:var(--paper);color:var(--navy);font-weight:700}
+
+  main{max-width:900px;margin:0 auto;padding:20px}
+  .teacher-flag{background:var(--maize);color:var(--navy);font-weight:700;padding:6px 20px;font-size:.95rem;text-align:center}
+
+  /* Badge medallions */
+  .medal{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;text-align:center;
+    font-weight:700;font-size:.8rem;line-height:1.05;background:var(--mist);color:#6B778A;border:3px solid var(--line)}
+  .medal .g{white-space:nowrap;display:inline-block}
+  .medal.on{background:var(--maize);color:var(--navy);border-color:var(--navy)}
+  .shelf{background:var(--mist);border-radius:14px;padding:14px 16px 10px;margin-bottom:22px}
+  .shelf h2{font-size:1.1rem;margin:0 0 10px}
+  .shelf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px}
+  .shelf li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:.8rem;line-height:1.2;color:var(--muted)}
+  .shelf li.on{color:var(--navy);font-weight:700}
+  .shelf .count{font-size:.95rem;color:var(--navy);margin:8px 0 0}
+
+  /* Level list */
+  .levels{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .level-btn{width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+    border:2px solid var(--navy);background:var(--paper);color:var(--navy);border-radius:12px;padding:10px 14px}
+  .level-btn:hover{background:var(--mist)}
+  .level-btn.done{box-shadow:inset 7px 0 0 var(--maize)}
+  .level-name{font-weight:700}
+  .level-sub{font-size:.9rem;opacity:.9}
+  .lead{margin:0 0 12px;color:var(--muted)}
+
+  /* Level view */
+  .back{background:none;border:0;color:var(--navy);padding:0;margin-bottom:12px;text-decoration:underline}
+  .lvhead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  h2{color:var(--navy);margin:0 0 4px;font-size:1.4rem;line-height:1.25}
+  .intro{margin:0}
+  details.example{border:2px solid var(--navy);border-radius:12px;margin-bottom:20px;overflow:hidden}
+  details.example summary{background:var(--navy);color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}
+  .ex-prompt{padding:12px 14px 0;font-weight:700}
+  .ex-grid{display:grid;grid-template-columns:1.1fr 1fr;margin:12px 14px 14px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .ex-grid .h{background:var(--mist);font-weight:700;padding:6px 10px;font-size:.9rem;color:var(--navy)}
+  .ex-grid .w{padding:8px 10px;border-top:1px solid var(--line);font-size:1.08rem}
+  .ex-grid .n{padding:8px 10px;border-top:1px solid var(--line);background:var(--maize-soft);font-size:.95rem}
+
+  .card{border:2px solid var(--line);border-radius:12px;padding:16px}
+  .meter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;font-size:.92rem;color:var(--navy)}
+  .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--navy)}
+  .dot.on{background:var(--maize);border-color:var(--navy)}
+  .prompt{font-size:1.3rem;margin:0 0 4px}
+  .howto{font-size:.92rem;color:var(--muted);margin:0 0 10px}
+  .nw{white-space:nowrap}
+  .step{margin:10px 0;padding:8px 12px;border-left:4px solid var(--line)}
+  .step.ok{border-left-color:var(--good)}
+  .step.first{border-left-color:var(--maize);background:#FFFCEF;border-radius:0 8px 8px 0}
+  .step.first.ok{border-left-color:var(--good);background:#F1F8F3}
+  .step-label{font-weight:700;color:var(--navy);margin-bottom:6px}
+  .walk-head{margin:16px 0 4px;font-weight:700;color:var(--navy);font-size:1.1rem}
+  .line{font-size:1.2rem;line-height:1.5}
+  .pre{font-size:1.2rem;margin:0 0 6px;padding-left:3px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .act{margin-top:6px}
+  .btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700}
+  .btn:hover{background:var(--navy-2)}
+  .btn.alt{background:var(--paper);color:var(--navy);border:2px solid var(--navy)}
+  .btn.alt:hover{background:var(--mist)}
+  .feedback{min-height:1.5em;margin-top:6px;font-weight:700}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .hint{font-weight:400;color:var(--ink)}
+  .feedback ul{margin:4px 0 0;padding-left:1.3em;font-weight:400}
+  .after{margin-top:14px;padding:12px;border-radius:8px;background:var(--mist)}
+  .after figure{margin:10px auto 0;max-width:320px}
+  .after svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .gwrap{position:relative;container-type:inline-size}
+  .glbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;color:var(--navy);
+    font-size:4.1cqw;line-height:1.2;background:rgba(255,255,255,.92);border-radius:4px;padding:0 3px;pointer-events:none}
+  .glbl .rad{--rw:1.5px}
+  .after figcaption{font-size:.92rem;color:var(--muted);text-align:center;margin-top:6px}
+  .after figcaption strong{color:var(--navy)}
+  .win{background:var(--maize-soft);border:3px solid var(--maize);border-radius:12px;padding:16px;margin-top:16px;display:flex;gap:16px;align-items:flex-start}
+  .win .medal{width:72px;height:72px;font-size:.95rem}
+  .win.final{display:block}
+
+  /* Fractions and radicals */
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+  .frac .num{border-bottom:2px solid currentColor;padding:0 .2em 3px}
+  .frac .den{padding:3px .2em 0}
+  .line > *{vertical-align:middle}
+  .line .frac{line-height:1.35;margin:4px .15em}
+  .line .mathfield{margin:4px 0}
+  /* Radical sign (drawn as in Totally Radical, so the bar stretches over anything under it) */
+  .rad{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap;--rw:2px;margin-left:.14em}
+  .rad .rs{width:.6em;flex:0 0 auto;display:block;overflow:visible;margin-top:calc(var(--rw) / 2)}
+  .rad .rs path{fill:none;stroke:currentColor;stroke-width:var(--rw);stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .rad .rb{border-top:var(--rw) solid currentColor;padding:.08em .14em 0 .1em;display:inline-flex;align-items:center;gap:.15em;line-height:1.25}
+  .line .rad .rb{padding-top:.18em}
+  .line .rad .mathfield{margin:0}
+  .op{padding:0 .12em}
+  .feedback .rad, .mf-tip .rad, .solprev .rad, figcaption .rad{--rw:1.5px}
+  .chain-note{font-weight:700;color:var(--navy);background:var(--maize-soft);border-radius:6px;padding:4px 10px;margin:0 0 6px;display:inline-block}
+  .line.oneline{white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 3px}
+  .line.oneline .mathfield{min-width:2.4em;padding:2px 4px}
+  .line.oneline .mathfield input{font-size:.96em}
+  .line.oneline .mathfield input.exp{font-size:.67em}
+
+  /* Exponent-box math field */
+  .mathfield{display:inline-flex;align-items:flex-start;vertical-align:middle;border:2px solid var(--navy);border-radius:6px;padding:2px 6px;background:#fff;min-width:3.2em;cursor:text;line-height:1.4}
+  .mathfield input{border:0;outline:0;font:inherit;font-size:1.15rem;padding:0;min-width:1ch;background:transparent;color:var(--ink)}
+  .mathfield input.exp{font-size:.8rem;margin-top:-3px;border-bottom:2px dashed var(--navy);background:var(--maize-soft);min-width:1.5ch}
+  .mathfield input:focus{background:var(--mist)}
+  .mathfield input.exp:focus{background:var(--maize)}
+  .mathfield:focus-within{box-shadow:0 0 0 3px var(--maize)}
+  .mathfield.right{border-color:var(--good);background:#E7F4EC}
+  .mathfield.right input{color:var(--good);font-weight:700}
+  .mathfield.right input.exp{border-bottom:0;background:transparent}
+  .mathfield.wrong{border-color:var(--bad);background:#FBE9E7}
+  .mathfield input:disabled{color:var(--ink)}
+  .mf-tip{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .mathfield.poly{padding:2px 8px}
+  .mathfield.poly input{width:9.5em;max-width:40vw}
+  .polyshow,.solshow{font-size:1.15rem;font-weight:700;color:var(--good);white-space:nowrap}
+  .polyprev{font-size:.95rem;color:var(--muted);min-height:1.4em;margin-top:2px}
+  .polyprev b{color:var(--ink)}
+  /* Solution-set box */
+  .mathfield.solf{align-items:center;padding:2px 8px;font-size:1.25rem}
+  .mathfield.solf .br{font-weight:700;color:var(--navy);font-size:1.3em;line-height:1}
+  .mathfield.solf input{width:11em;max-width:52vw;padding:0 4px}
+  .solprev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:.95rem;color:var(--muted)}
+  .key{background:var(--paper);color:var(--navy);border:2px solid var(--navy);border-radius:6px;padding:2px 12px;font-weight:700;font-size:1.05rem;min-width:2.6em}
+  .key:hover{background:var(--mist)}
+  .solprev .reads b{color:var(--ink)}
+  .bal{display:inline-grid;grid-template-columns:auto auto auto;column-gap:.35em;row-gap:6px;align-items:center;vertical-align:middle}
+  .bal .c0{justify-self:center} .bal .c1{justify-self:center} .bal .c2{justify-self:end}
+  .bal.le .c0{justify-self:end} .bal.le .c2{justify-self:center}
+  .echo{display:inline-block;min-width:1ch;text-align:center;font-weight:700;color:var(--navy)}
+
+  /* Graph */
+  .gr{stroke:#E3EAF2;stroke-width:1}
+  .ax{stroke:#6B7D92;stroke-width:1.6}
+  .tick{fill:#4F5D6E;font-size:12px;font-family:var(--font)}
+  .curve{stroke:var(--navy);stroke-width:3;fill:none}
+  .curve.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .sym{stroke:var(--navy);stroke-width:2.5;stroke-dasharray:8 6}
+  .rline{stroke:var(--navy);stroke-width:2.5;stroke-dasharray:6 5}
+  .root{fill:#fff;stroke:var(--navy);stroke-width:3}
+  .lead{stroke:var(--navy);stroke-width:1.5}
+  .vtx{fill:var(--maize);stroke:var(--navy);stroke-width:2.5}
+  .lbl{font-size:13px;font-weight:700;fill:var(--navy);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;font-family:var(--font)}
+  .pill{fill:var(--maize);stroke:var(--navy);stroke-width:1.5}
+  .pilltext{font-size:13px;font-weight:700;fill:var(--navy);font-family:var(--font)}
+
+  /* Teacher tab */
+  .teacher input[type=password]{font:inherit;padding:8px 10px;border:2px solid var(--navy);border-radius:6px}
+  .note{color:var(--muted);font-size:.95rem}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:600px){
+    .ex-grid{grid-template-columns:1fr}
+    .ex-grid .h:nth-child(2){display:none}
+    .line,.pre{font-size:1.1rem}
+    main{padding:16px 12px}
+    .card{padding:12px 10px}
+    .step{padding:8px 6px 8px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.curve.draw{stroke-dasharray:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabLevels" aria-selected="true">Levels</button>
+      <button class="tab" role="tab" id="tabTeacher" aria-selected="false">Teacher</button>
+    </div>
+  </div>
+</header>
+<div id="teacherFlag" class="teacher-flag" hidden>Teacher mode: every badge is shown as earned on this device.</div>
+<main id="app"></main>
+
+<script>
+/* =================================================================
+   EDIT ME (1 of 2): ACTIVITY SETTINGS
+   ================================================================= */
+const ACTIVITY = {
+  id: "complete-the-square",
+  title: "Completing the Square",
+  subtitle: "Find vertices, write circles in graphing form, and solve quadratics by completing the square.",
+  correctForBadge: 3          // first-try problems (in total) needed for a level's badge
+};
+
+/* =================================================================
+   EDIT ME (2 of 2): LEVELS
+   Each level: id (stable progress key), name, intro, badge {name, glyph},
+     example {prompt, rows:[{work, note}]},
+     generate() → { prompt, ask:{label, parts}, steps:[...], graph }
+       ask   – the first-try question (right on the first try = counts)
+       steps – the walkthrough shown after a wrong first answer
+   A step: { label, parts, hint, oneLine, pre }
+     parts: strings, blanks B(answer, opts), fractions F(num, den),
+     radicals {rad:[...]}, balance rows {bal:{...}}, echoes {echo:id}.
+   Text: x^2 → superscript, {{a|b}} → fraction, √{3} → radical.
+   ================================================================= */
+const MINUS = "−", SP = " ";
+const rint = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const nz = (a,b) => { let v; do { v = rint(a,b); } while(v === 0); return v; };
+const clean = v => Math.round(v*1e6)/1e6;
+const N = v => { v = clean(v); return (v < 0 ? MINUS : "") + String(Math.abs(v)); };
+const P = v => clean(v) < 0 ? `(${N(v)})` : N(v);
+function term(v, s = ""){ v = clean(v); const m = Math.abs(v);
+  return (v < 0 ? ` ${MINUS} ` : " + ") + (s && m === 1 ? s : N(m) + s); }
+const lead = (a, s) => a === 1 ? s : a === -1 ? MINUS + s : N(a) + s;
+function lin(r, v = "x"){ r = clean(r); if(r === 0) return v; return r > 0 ? `${v} ${MINUS} ${N(r)}` : `${v} + ${N(-r)}`; }
+function std(a,b,c){ let s = lead(a,"x^2"); if(b) s += term(b,"x"); if(c) s += term(c); return s; }
+function vform(a,h,k){ let s = lead(a, h === 0 ? "x^2" : `(${lin(h)})^2`); if(k) s += term(k); return s; }
+function linAns(r, v = "x"){ r = clean(r); if(r === 0) return [v];
+  return r > 0 ? [`${v}-${r}`, `-${r}+${v}`] : [`${v}+${-r}`, `${-r}+${v}`]; }
+const B = (ans, o = {}) => ({ blank: true, ...(typeof ans === "number" ? { num: clean(ans) } : Array.isArray(ans) ? { ex: ans } : ans), ...o });
+const F = (num, den) => ({ frac: [num, den] });
+const R_ = (...parts) => ({ rad: parts });
+const EQ = s => "\u27E6" + s + "\u27E7";   // ⟦ ⟧ keep an equation on one line
+const rt = n => `√{${n}}`;                  // radical in text
+
+/* ---- simplest radical form: n = f²·r with r square-free ---- */
+function sqf(n){ let f = 1, r = n; for(let i = 2; i*i <= r; i++) while(r % (i*i) === 0){ r /= i*i; f *= i; } return [f, r]; }
+
+/* ---- simplifying a radical, step by step (the Totally Radical chain) ----
+   √r → √(☐ · ☐) → ☐√☐, with a "keep going" round while a perfect square is
+   still inside, and c · k√m → ☐√☐ when a number is already out front.
+   These steps check themselves (check) and add the next step on success (insert).
+   demo = the largest-square answer, used only for testing. */
+const isSq = n => n > 1 && Math.round(Math.sqrt(n))**2 === n;
+const largestSq = n => { let s = 1; for(let k = 2; k*k <= n; k++) if(n % (k*k) === 0) s = k*k; return s; };
+const CB = aria => B(0, { aria, custom: true });
+function factorStep(r, c, start, round = 0){
+  return {
+    label: round === 0 ? `Simplify ${rt(r)}. Write ${r} as a perfect square times another number.`
+                       : `${r} still has a perfect square factor hiding inside. Keep going: write ${r} as a perfect square times another number.`,
+    note: round === 0 ? "" : "Keep going!",
+    oneLine: true,
+    parts: [`${c === 1 ? "" : N(c)}${rt(r)} = ${c === 1 ? "" : N(c)}`, R_(CB("first factor"), " · ", CB("second factor"))],
+    demo: [largestSq(r), r / largestSq(r)],
+    hint: `Which perfect square divides evenly into ${r}? Try 4, 9, 16, 25, 36, …`,
+    check([a, b]){
+      const notWhole = x => !Number.isInteger(x) || x < 1;
+      if(notWhole(a) || notWhole(b)){
+        const d = !notWhole(a) && r % a ? a : !notWhole(b) && r % b ? b : null;
+        return { ok: false, bad: [0,1], hint: d ? `${d} doesn’t divide evenly into ${r}. Use a perfect square that does, like 4, 9, 16, 25, or 36.` : "Type a whole number in each box." };
+      }
+      if(a * b !== r) return { ok: false, bad: [0,1], hint: `${a} · ${b} = ${a*b}, not ${r}. Find two numbers that multiply to ${r}.` };
+      const sa = isSq(a), sb = isSq(b);
+      if(!sa && !sb){
+        if(a === 1 || b === 1) return { ok: false, bad: [a === 1 ? 0 : 1], hint: `1 is a perfect square, but taking out ${rt(1)} = 1 doesn’t simplify anything. Find a perfect square bigger than 1 that divides ${r}.` };
+        return { ok: false, bad: [0,1], hint: `Those multiply to ${r}, but one factor needs to be a perfect square, like 4, 9, 16, 25, or 36.` };
+      }
+      const sq = sa ? a : b;
+      return { ok: true, insert: [pullStep(sq, r / sq, c, start, round)] };
+    }
+  };
+}
+function pullStep(s, m, c, start, round){
+  const k = Math.round(Math.sqrt(s));
+  return {
+    label: "Take the square root of the perfect square. It comes out front, and the other factor stays under the radical.",
+    oneLine: true,
+    parts: [`${c === 1 ? "" : N(c)}${rt(`${s} · ${m}`)} = ${c === 1 ? "" : N(c) + " · "}`, CB("number outside the radical"), R_(CB("number under the radical"))],
+    demo: [k, m],
+    check([kin, min]){
+      if(kin === k && min === m) return c !== 1 ? { ok: true, insert: [combineStep(c, k, m, start, round)] } : afterRound(k, m, start, round);
+      if(kin === m && min === s) return { ok: false, bad: [0,1], hint: "Swap them. The square root of the perfect square comes out front; the other factor stays under the radical." };
+      const bad = [], hints = [];
+      if(kin !== k){ bad.push(0); hints.push(kin === s ? `${rt(s)} = ${k}, so ${k} comes out front, not ${s}.` : `What number times itself makes ${s}? That number comes out front.`); }
+      if(min !== m){ bad.push(1); hints.push(`The leftover factor, ${m}, stays under the radical.`); }
+      return { ok: false, bad, hint: hints.join(" ") };
+    }
+  };
+}
+function combineStep(c, k, m, start, round){
+  return {
+    label: "Multiply the numbers out front.",
+    oneLine: true,
+    parts: [`${N(c)} · ${N(k)}${rt(m)} = `, CB("number outside the radical"), R_(CB("number under the radical"))],
+    demo: [c*k, m],
+    check([cin, min]){
+      if(cin === c*k && min === m) return afterRound(c*k, m, start, round);
+      const bad = [], hints = [];
+      if(cin !== c*k){ bad.push(0); hints.push(cin === c + k ? `Multiply, don’t add: ${N(c)} · ${N(k)}.` : `Multiply the numbers out front: ${N(c)} · ${N(k)}.`); }
+      if(min !== m){ bad.push(1); hints.push(`The number under the radical stays ${m}.`); }
+      return { ok: false, bad, hint: hints.join(" ") };
+    }
+  };
+}
+/* after a square root comes out: keep going, or finish (with a shortcut tip if it took more than one round) */
+function afterRound(c, m, start, round){
+  if(largestSq(m) > 1) return { ok: true, insert: [factorStep(m, c, start, round + 1)] };
+  const big = largestSq(start);
+  return { ok: true, note: round > 0
+    ? `Correct. ${rt(start)} = ${c}${rt(m)}. Shortcut for next time: ${big} is the largest perfect square in ${start}, so ${rt(`${big} · ${start / big}`)} gets there in one pass.`
+    : `Correct. ${rt(start)} = ${c}${rt(m)} is fully simplified.` };
+}
+
+/* ---- typed polynomials (as in Factoring Challenge) ---- */
+function parsePoly(raw){
+  let s = String(raw).replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/X/g,"x").replace(/\*/g,"")
+            .replace(/²/g,"^2").replace(/\^\((\d)\)/g,"^$1")
+            .replace(/\+-/g,"-").replace(/-\+/g,"-").replace(/--/g,"+");
+  if(/^\(.*\)$/.test(s)) s = s.slice(1,-1);
+  if(!s) return { empty: true };
+  const parts = s.match(/[+-]?[^+-]+/g);
+  if(!parts || parts.join("") !== s) return { msg: `Use only numbers, x, ^, +, and ${MINUS}.` };
+  const c = [0,0,0];
+  for(const t of parts){
+    const m = t.match(/^([+-]?)(\d*)(x(\^?2)?)?$/);
+    if(!m || (!m[2] && !m[3])) return { msg: `“${t.replace(/-/g, MINUS)}” isn’t a term I can read.` };
+    const k = (m[1] === "-" ? -1 : 1) * (m[2] === "" ? 1 : parseInt(m[2], 10));
+    c[m[3] ? (m[4] ? 0 : 1) : 2] += k;
+  }
+  return { c };
+}
+const mono = (c, p) => p === 0 ? N(c) : (c === 1 ? "" : c === -1 ? MINUS : N(c)) + (p === 2 ? "x^2" : "x");
+const par = (c, p) => c < 0 ? `(${mono(c,p)})` : mono(c,p);
+function polyText(c){
+  const t = [[c[0],2],[c[1],1],[c[2],0]].filter(x => x[0] !== 0);
+  if(!t.length) return "0";
+  return t.map(([v,p], i) => i === 0 ? mono(v,p) : term(v, p === 2 ? "x^2" : p === 1 ? "x" : "")).join("");
+}
+
+/* ---- typed solution sets: {−2, 6}, {2 ± √3}, {2 + 4√3, 2 − 4√3} ---- */
+function parseSet(raw){
+  let s = String(raw).replace(/[−–—]/g,"-").replace(/\s+/g,"").toLowerCase()
+    .replace(/\+\/-|\+-/g,"±").replace(/sqrt/g,"√").replace(/x=/g,"");
+  s = s.replace(/^\{/,"").replace(/\}$/,"");
+  if(!s) return { empty: true };
+  if(/√\(?-/.test(s)) return { msg: `There’s a negative under the radical. Rewrite it with i: √{${MINUS}4} = 2i.` };
+  if(/no|real|none|ø|∅/.test(s)) return { msg: "Right: there are no real solutions. But there are two imaginary solutions. Write them with i, like {3 ± 2i}." };
+  if(/[a-hj-z]/.test(s.replace(/or/g,""))) return { msg: "Type the solutions with numbers, ±, √, and i, like {3 ± 2i}." };
+  const items = s.split(/,|or/);
+  if(items.some(t => !t)) return { msg: "Separate solutions with a comma, like {−2, 6}." };
+  const values = []; let simplified = true;
+  for(const item of items){
+    const re = /([+\-±]?)(\d+)?(i)?(√\(?(\d+)\)?)?(i)?/y, terms = [];
+    let pos = 0;
+    while(pos < item.length){
+      re.lastIndex = pos; const m = re.exec(item);
+      if(!m || !m[0] || (!m[2] && !m[3] && !m[4] && !m[6]) || (m[3] && m[6]) || (pos > 0 && !m[1])) return { msg: `“${item.replace(/-/g, MINUS)}” isn’t something I can read. Use numbers, +, ${MINUS}, ±, √, and i.` };
+      terms.push({ pm: m[1] === "±", s: m[1] === "-" ? -1 : 1, c: m[2] ? parseInt(m[2],10) : 1, r: m[4] ? parseInt(m[5],10) : null, imag: !!(m[3] || m[6]) });
+      pos = re.lastIndex;
+    }
+    const pms = terms.filter(t => t.pm).length;
+    if(pms > 1) return { msg: "Use ± only once in each solution." };
+    const ints = terms.filter(t => t.r === null && !t.imag), rads = terms.filter(t => t.r !== null || t.imag);
+    if(ints.length > 1 || rads.length > 1) simplified = false;
+    if(rads.some(t => t.r !== null && (t.r <= 1 || sqf(t.r)[0] !== 1))) simplified = false;
+    if(pms && !rads.length) simplified = false;
+    const val = sg => {
+      let p = 0; const rr = {};
+      terms.forEach(t => {
+        const g = t.pm ? sg : t.s;
+        if(t.imag){                                     // imaginary part, stored as "i<r>" (i1 = plain i)
+          if(t.r === 0) return;
+          const [f, r] = t.r === null ? [1, 1] : sqf(t.r);
+          rr["i" + r] = (rr["i" + r] || 0) + g*t.c*f; return;
+        }
+        if(t.r === null){ p += g*t.c; return; }
+        if(t.r === 0) return;
+        const [f, r] = sqf(t.r);
+        if(r === 1) p += g*t.c*f; else rr[r] = (rr[r] || 0) + g*t.c*f;
+      });
+      return { p, rads: rr };
+    };
+    values.push(val(1)); if(pms) values.push(val(-1));
+  }
+  return { values, simplified };
+}
+const vkey = v => v.p + "|" + Object.keys(v.rads).filter(k => v.rads[k] !== 0).sort().map(k => k + ":" + v.rads[k]).join(",");
+function setStatus(raw, target){
+  const q = parseSet(raw);
+  if(q.empty) return { status: "empty" };
+  if(q.msg) return { status: "bad", msg: q.msg };
+  const a = q.values.map(vkey).sort().join(";"), b = target.map(vkey).sort().join(";");
+  if(a !== b) return { status: "bad" };
+  return { status: q.simplified ? "ok" : "unsimp" };
+}
+function setPretty(raw){
+  const s = String(raw).replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/\+\/-|\+-/g,"±").replace(/sqrt/gi,"√")
+    .replace(/^\{/,"").replace(/\}$/,"");
+  if(!s) return "";
+  return "{" + s.replace(/√\(?(\d+)\)?/g, "√{$1}").replace(/-/g, MINUS).replace(/±/g," ± ")
+    .replace(/(\d|\}|i)\+/g,"$1 + ").replace(/(\d|\}|i) ?−/g,"$1 − ").replace(/,/g,", ") + "}";
+}
+/* target solutions of (x − h)^2 = q */
+const isImag = target => target.some(v => Object.keys(v.rads).some(k => k[0] === "i"));
+const iText = (f, r, typed) => `${f === 1 ? "" : f}i${r > 1 ? (typed ? "sqrt" + r : rt(r)) : ""}`;   // 2i, i√5, 2i√3
+function targetSet(h, q){
+  if(q < 0){ const [f, r] = sqf(-q); return [{ p: h, rads: { ["i" + r]: f } }, { p: h, rads: { ["i" + r]: -f } }]; }
+  const s = Math.sqrt(q);
+  if(Number.isInteger(s)) return [{ p: h + s, rads: {} }, { p: h - s, rads: {} }];
+  const [f, r] = sqf(q);
+  return [{ p: h, rads: { [r]: f } }, { p: h, rads: { [r]: -f } }];
+}
+function targetText(h, q){
+  if(q < 0){ const [f, r] = sqf(-q); return `{${N(h)} ± ${iText(f, r)}}`; }
+  const s = Math.sqrt(q);
+  if(Number.isInteger(s)){ const a = [h - s, h + s].sort((x,y) => x - y); return `{${N(a[0])}, ${N(a[1])}}`; }
+  const [f, r] = sqf(q);
+  return `{${N(h)} ± ${f === 1 ? "" : f}${rt(r)}}`;
+}
+function setInputFor(h, q){            // what a student would type (used in testing)
+  if(q < 0){ const [f, r] = sqf(-q); return `${h}+-${iText(f, r, true)}`; }
+  const s = Math.sqrt(q);
+  if(Number.isInteger(s)) return `${h + s}, ${h - s}`;
+  const [f, r] = sqf(q);
+  return `${h}+-${f === 1 ? "" : f}sqrt${r}`;
+}
+function setWhy(target){
+  return val => {
+    const st = setStatus(val, target);
+    if(st.msg) return st.msg;
+    if(st.status === "unsimp") return unsimpMsg(target);
+    if(isImag(target)){
+      const q = parseSet(val);
+      if(q.values && !q.values.some(v => Object.keys(v.rads).some(k => k[0] === "i" && v.rads[k])))
+        return `The right side was negative, so there are no real solutions. The square root is imaginary: use √{${MINUS}1} = i, like {3 ± 2i}.`;
+    }
+    return "Check your square root and your ± step. You need two solutions: one with +, one with −.";
+  };
+}
+const unsimpMsg = target => isImag(target)
+  ? "Those are equal to the solutions, but they aren’t simplified. Pull out any perfect square, and write the solutions as a ± bi or a ± ci√b."
+  : target[0].rads && Object.keys(target[0].rads).length
+  ? "Those are equal to the solutions, but the radical isn’t simplified. Pull out the largest perfect square factor, and write the solution as a ± c√b."
+  : "Those are equal to the solutions. Now write each solution as a single number, like {−2, 6}.";
+
+/* ---- feedback helpers (from Finding the Vertex, Method 2A/2B) ---- */
+function aWhy(a){
+  return val => {
+    const g = parseNum(val);
+    if(!isNaN(g) && Math.abs(g) === Math.abs(a)) return `Right number, wrong sign. The x^2 term is ${mono(a,2)}, so factor out ${N(a)}.`;
+    return `a is the coefficient of the x^2 term. Factor it out of both x-terms, including its sign.`;
+  };
+}
+function polyWhy(orig, a, outsideC, who = "GCF"){
+  return (val, blanks) => {
+    if(blanks[0] && !blanks[0].ok) return "";
+    const q = parsePoly(val);
+    if(q.msg) return q.msg + "§TIP";
+    const want = orig.map(t => clean(t / a)), names = ["x^2 term","x term","number term"], pw = [2,1,0], out = [];
+    [0,1,2].forEach(i => {
+      if(clean(q.c[i]) === want[i]) return;
+      if(want[i] === 0) out.push(`The original has no ${names[i]}, so there shouldn’t be one inside.`);
+      else if(q.c[i] === 0) out.push(`You’re missing the ${names[i]}. The original has ${mono(orig[i],pw[i])}.`);
+      else out.push(`Check the ${names[i]}: ${N(a)} · ${par(q.c[i],pw[i])} = ${mono(clean(a*q.c[i]),pw[i])}, but the original has ${mono(orig[i],pw[i])}.`);
+    });
+    return out.length ? [`Your ${who} is right. Now check what’s inside the parentheses:`, ...out] : "";
+  };
+}
+function leftWhy(c0, added){ return () => `Combine the numbers on the left: ${N(c0)} + ${P(added)}.`; }
+function rightWhy(c0, added){ return () => `Combine the numbers on the right: ${N(c0)} + ${P(added)}.`; }
+function balWhy(a, sq, side = "left"){
+  return val => {
+    const g = parseNum(val);
+    if(!isNaN(g) && Math.abs(g - sq) < 1e-9)
+      return `The ${N(sq)} is inside the parentheses, so it is multiplied by the ${N(a)} out front. How much did you really add to the ${side === "left" ? "right" : "left"} side?`;
+    return `The ${N(sq)} inside the parentheses is multiplied by ${N(a)}. Add that same amount to the ${side} side.`;
+  };
+}
+function halfSquareStep(label, coef, what){
+  const half = coef/2, sq = half*half;
+  return { label, oneLine: true,
+    parts: [F([B(coef,{aria:what})], ["2"]), " = ", B(half,{aria:"half", id:"half"}), SP + "→" + SP + "(", { echo: "half" }, ")^2 = ", B(sq,{aria:"the square"})],
+    hint: `The ${what} is ${N(coef)}. Half of ${N(coef)} is ${N(half)}. Then square it: ${P(half)}^2 = ${N(sq)}.` };
+}
+function vertexStep(h, k, label){
+  return { label: label || "Write the vertex.",
+    parts: ["(", B(h,{aria:"x-coordinate of the vertex"}), ", ", B(k,{aria:"y-coordinate of the vertex"}), ")"],
+    hint: "The vertex is (h, k). In y = a(x − h)^2 + k, h is the opposite of the number in the binomial, and k is the number added at the end." };
+}
+
+/* ---- Levels 1–2: Mr. Jackson's balance method (Finding the Vertex, Method 2A/2B) ---- */
+function squareSteps(a, b, c){
+  if(a === 1){
+    const half = b/2, sq = half*half, h = -half, L = clean(sq - c), k = -L;
+    const left0 = "y" + term(-c), rhs = `x^2${term(b,"x")}`, leftL = L === 0 ? "y" : "y" + term(L);
+    const steps = [
+      { label: "Move the constant to the left side. Add its opposite to both sides.",
+        parts: [{ bal: { top: ["y", `${rhs}${term(c)}`],
+                         add: [["+ ", B(-c,{aria:"number added to the left side"})], ["+ ", B(-c,{aria:"number added to the right side"})]] } }],
+        hint: `The constant is ${N(c)}. Its opposite is ${N(-c)}, so put ${N(-c)} under the y and under the ${N(Math.abs(c))}.` },
+      halfSquareStep(`Now ${left0} = ${rhs} + ___. Take half of b, then square it.`, b, "b"),
+      { label: "Add that number to both sides to keep the equation balanced.", oneLine: true,
+        parts: [`${left0} + `, B(sq,{aria:"number added to the left side"}), ` = ${rhs} + `, B(sq,{aria:"number added to the right side"})],
+        hint: `Add ${N(sq)}, the number you just found, to both sides.` },
+      { label: "Combine the numbers on the left side. Factor the right side as a perfect square.",
+        parts: ["y + ", B(L,{aria:"combined number on the left side", why: leftWhy(-c, sq)}), " = (",
+                B(linAns(h),{aria:"binomial", why: () => `The number in the binomial is half of b, ${N(half)}.`}), ")^2"] }
+    ];
+    if(L !== 0) steps.push({ label: "Get y by itself. Add the opposite of the constant to both sides.", oneLine: true,
+        parts: [`${leftL} + `, B(-L,{aria:"number added to the left side"}), ` = (${lin(h)})^2 + `, B(-L,{aria:"number added to the right side"})],
+        hint: `The left side is ${leftL}. Add ${N(-L)} to both sides: ${N(L)} + ${P(-L)} = 0, which leaves y by itself.` });
+    steps.push(vertexStep(h, k, `Graphing form: y = ${vform(1,h,k)}. Write the vertex (h, k).`));
+    return steps;
+  }
+  const m = b/a, half = m/2, sq = half*half, A = clean(a*sq), L = clean(A - c), h = -half, k = -L;
+  const left0 = "y" + term(-c), inside = `x^2${term(m,"x")}`, leftL = L === 0 ? "y" : "y" + term(L);
+  const steps = [
+    { label: "Move the constant to the left side. Add its opposite to both sides.",
+      parts: [{ bal: { top: ["y", std(a,b,c)],
+                       add: [["+ ", B(-c,{aria:"number added to the left side"})], ["+ ", B(-c,{aria:"number added to the right side"})]] } }],
+      hint: `The constant is ${N(c)}. Its opposite is ${N(-c)}, so put ${N(-c)} under the y and under the ${N(Math.abs(c))}.` },
+    { label: "Factor a out of the right side. Leave a blank for the number that completes the square.", oneLine: true,
+      pre: `${left0} = ${lead(a,"x^2")}${term(b,"x")}`,
+      parts: [`${left0} = `, B(a,{aria:"a", why: aWhy(a)}), "(",
+              B({ poly: [1, m, 0] }, {aria:"what is left inside the parentheses", why: polyWhy([a, b, 0], a, undefined, "a")}), " + ___)"],
+      hint: `Divide ${lead(a,"x^2")} and ${N(b)}x by ${N(a)}.` + (a < 0 ? " Dividing by a negative flips the sign." : "") },
+    halfSquareStep(`Now ${left0} = ${N(a)}(${inside} + ___). Take half of the x-coefficient inside, then square it.`, m, "x-coefficient inside the parentheses"),
+    { label: "Add that number inside the parentheses. Add the same amount to the left side to keep the equation balanced.", oneLine: true,
+      parts: [`${left0} + `, B(A,{aria:"number added to the left side", why: balWhy(a, sq, "left")}),
+              ` = ${N(a)}(${inside} + `, B(sq,{aria:"number added inside the parentheses", why: () => `Inside the parentheses, add the square you just found, ${N(sq)}.`}), ")"] },
+    { label: "Combine the numbers on the left side. Factor the trinomial inside the parentheses as a perfect square.", oneLine: true,
+      parts: ["y + ", B(L,{aria:"combined number on the left side", why: leftWhy(-c, A)}), ` = ${N(a)}(`,
+              B(linAns(h),{aria:"binomial", why: () => `The number in the binomial is the half you found, ${N(half)}.`}), ")^2"] }
+  ];
+  if(L !== 0) steps.push({ label: "Get y by itself. Add the opposite of the constant to both sides.", oneLine: true,
+      parts: [`${leftL} + `, B(-L,{aria:"number added to the left side"}), ` = ${N(a)}(${lin(h)})^2 + `, B(-L,{aria:"number added to the right side"})],
+      hint: `The left side is ${leftL}. Add ${N(-L)} to both sides: ${N(L)} + ${P(-L)} = 0, which leaves y by itself.` });
+  steps.push(vertexStep(h, k, `Graphing form: y = ${vform(a,h,k)}. Write the vertex (h, k).`));
+  return steps;
+}
+
+/* ---- Level 3: maximum height. The Level 2 steps with t for x and h(t) for y ---- */
+function swapVars(str){ return str.replace(/(?<![A-Za-z])x(?![A-Za-z])/g, "t").replace(/(?<![A-Za-z])y(?![A-Za-z])/g, "h(t)"); }
+function toVars(o){
+  if(typeof o === "string") return swapVars(o);
+  if(typeof o === "function") return (...args) => { const r = o(...args); return Array.isArray(r) ? r.map(swapVars) : typeof r === "string" ? swapVars(r) : r; };
+  if(Array.isArray(o)) return o.map(toVars);
+  if(o && typeof o === "object"){
+    const out = {};
+    for(const key in o) out[key] = ["poly","num","id","echo","solset"].includes(key) ? o[key] : toVars(o[key]);
+    if(o.poly) out.v = "t";
+    return out;
+  }
+  return o;
+}
+const LAUNCH = [
+  { who: c => `A ball is thrown straight up from a ${c}-foot platform`,           c: [4,5,6,8,10] },
+  { who: c => `A model rocket is launched from a ${c}-foot launch tower`,         c: [12,15,20,24,30] },
+  { who: c => `A stone is tossed upward from the edge of a ${c}-foot cliff`,      c: [48,64,80,96,112] },
+  { who: c => `A water balloon is launched upward from a ${c}-foot balcony`,      c: [14,18,22,26] }
+];
+function heightProblem(){
+  const L = pick(LAUNCH), t0 = rint(1,4), b = 32*t0, c = pick(L.c), k = c + 16*t0*t0;
+  const eq = `h(t) = ${swapVars(std(-16, b, c))}`, gf = `h(t) = ${swapVars(vform(-16, t0, k))}`;
+  const ans = () => ["Maximum height: ", B(k,{aria:"maximum height in feet"}), " feet at t = ", B(t0,{aria:"time in seconds"}), " seconds"];
+  const steps = toVars(squareSteps(-16, b, c).slice(0, -1));
+  steps.push({ label: `Graphing form: ${EQ(gf)}. Write the vertex.`,
+    parts: ["(", B(t0,{aria:"time at the vertex"}), ", ", B(k,{aria:"height at the vertex"})] .concat(")"),
+    hint: "The first number is the opposite of the number in the binomial. The second is the number added at the end." });
+  steps.push({ label: "a = −16 is negative, so the parabola opens down and the vertex is the highest point. Answer the question.",
+    parts: ans(), hint: `The vertex is (${t0}, ${k}). The first number is the time in seconds, and the second is the height in feet.` });
+  return {
+    prompt: `${L.who(c)}. Its height in feet after t seconds is ${EQ(eq)}. Complete the square to find the maximum height and when it happens.`,
+    ask: { label: "Find the maximum height and when it happens.", parts: ans() },
+    steps,
+    graph: { type: "parabola", a: -16, h: t0, k, ctx: true, v: "t", eq: `${eq} = ${swapVars(vform(-16, t0, k))}`,
+             note: `Maximum height: ${k} feet at t = ${t0} second${t0 === 1 ? "" : "s"}`, axes: "Across: time t (seconds). Up: height h(t) (feet)." }
+  };
+}
+
+/* ---- Level 4: circles ---- */
+function circleEq(h, k, r){
+  const C = h*h + k*k - r*r;
+  return `x^2${term(-2*h,"x")} + y^2${term(-2*k,"y")}${C ? term(C) : ""} = 0`;
+}
+function circleSteps(h, k, r){
+  const bx = -2*h, by = -2*k, C = h*h + k*k - r*r, Rt = -C, sx = h*h, sy = k*k;
+  const xs = `x^2${term(bx,"x")}`, ys = `y^2${term(by,"y")}`;
+  return [
+    { label: "Move the constant to the right side. Add its opposite to both sides.",
+      parts: [{ bal: { le: true, top: [`${xs} + ${ys}${term(C)}`, "0"],
+                       add: [["+ ", B(-C,{aria:"number added to the left side"})], ["+ ", B(-C,{aria:"number added to the right side"})]] } }],
+      hint: `The constant is ${N(C)}. Its opposite is ${N(-C)}, so put ${N(-C)} under the ${N(Math.abs(C))} and under the 0.` },
+    halfSquareStep(`Group the x-terms and the y-terms: (${xs} + ___) + (${ys} + ___) = ${N(Rt)}. For the x-group, take half of the x-coefficient, then square it.`, bx, "x-coefficient"),
+    halfSquareStep(`Now do the same for the y-group: take half of the y-coefficient, then square it.`, by, "y-coefficient"),
+    { label: "Add both numbers inside the groups. Add both to the right side to keep the equation balanced.", oneLine: true,
+      parts: [`(${xs} + `, B(sx,{aria:"number that completes the x-square"}), `) + (${ys} + `, B(sy,{aria:"number that completes the y-square"}),
+              `) = ${N(Rt)} + `, B(sx,{group:"add",aria:"first number added to the right side"}), " + ", B(sy,{group:"add",aria:"second number added to the right side"})],
+      hint: `Add ${N(sx)} to the x-group and ${N(sy)} to the y-group. You added both to the left side, so add ${N(sx)} and ${N(sy)} to the right side too.` },
+    { label: "Factor each group as a perfect square. Combine the numbers on the right side.", oneLine: true,
+      parts: ["(", B(linAns(h),{aria:"x binomial", why: () => `The number in the x binomial is the half you found for x, ${N(-h)}.`}), ")^2 + (",
+              B(linAns(k,"y"),{aria:"y binomial", why: () => `The number in the y binomial is the half you found for y, ${N(-k)}.`}), ")^2 = ",
+              B(r*r,{aria:"right side", why: () => `Combine the numbers on the right: ${N(Rt)} + ${P(sx)} + ${P(sy)}.`})] },
+    { label: "Graphing form: (x − h)^2 + (y − k)^2 = r^2. Write the center and the radius.",
+      parts: ["Center: (", B(h,{aria:"h"}), ", ", B(k,{aria:"k"}), ")" + SP + SP + "r = " + rt(r*r) + " = ", B(r,{aria:"radius"})],
+      hint: `The center is (h, k): the opposites of the numbers in the binomials. The radius is the square root of ${r*r}.` }
+  ];
+}
+
+/* ---- Levels 4–6: solve a·x^2 + b·x + c = 0, built from a(x − h)^2 = a·q ---- */
+function solveSteps(a, h, q){
+  const b = -2*a*h, c = a*(h*h - q), m = b/a, sq = h*h, A = a*sq;
+  const lhs = `${lead(a,"x^2")}${term(b,"x")}`, inside = `x^2${term(m,"x")}`;
+  const steps = [
+    { label: "Move the constant to the right side. Add its opposite to both sides.",
+      parts: [{ bal: { le: true, top: [std(a,b,c), "0"],
+                       add: [["+ ", B(-c,{aria:"number added to the left side"})], ["+ ", B(-c,{aria:"number added to the right side"})]] } }],
+      hint: `The constant is ${N(c)}. Its opposite is ${N(-c)}, so put ${N(-c)} under the ${N(Math.abs(c))} and under the 0.` }
+  ];
+  if(a === 1){
+    steps.push(halfSquareStep(`Now ${lhs} + ___ = ${N(-c)} + ___. Take half of b, then square it.`, b, "b"));
+    steps.push({ label: "Add that number to both sides to keep the equation balanced.", oneLine: true,
+      parts: [`${lhs} + `, B(sq,{aria:"number added to the left side"}), ` = ${N(-c)} + `, B(sq,{aria:"number added to the right side"})],
+      hint: `Add ${N(sq)}, the number you just found, to both sides.` });
+    steps.push({ label: "Factor the left side as a perfect square. Combine the numbers on the right side.", oneLine: true,
+      parts: ["(", B(linAns(h),{aria:"binomial", why: () => `The number in the binomial is half of b, ${N(-h)}.`}), ")^2 = ",
+              B(q,{aria:"right side", why: rightWhy(-c, sq)})] });
+  } else {
+    steps.push({ label: "Factor a out of the left side. Leave a blank for the number that completes the square.", oneLine: true,
+      pre: `${lhs} = ${N(-c)}`,
+      parts: [B(a,{aria:"a", why: aWhy(a)}), "(",
+              B({ poly: [1, m, 0] }, {aria:"what is left inside the parentheses", why: polyWhy([a, b, 0], a, undefined, "a")}), ` + ___) = ${N(-c)}`],
+      hint: `Divide ${lead(a,"x^2")} and ${N(b)}x by ${N(a)}.` + (a < 0 ? " Dividing by a negative flips the sign." : "") });
+    steps.push(halfSquareStep(`Now ${N(a)}(${inside} + ___) = ${N(-c)}. Take half of the x-coefficient inside, then square it.`, m, "x-coefficient inside the parentheses"));
+    steps.push({ label: "Add that number inside the parentheses. Add the same amount to the right side to keep the equation balanced.", oneLine: true,
+      parts: [`${N(a)}(${inside} + `, B(sq,{aria:"number added inside the parentheses", why: () => `Inside the parentheses, add the square you just found, ${N(sq)}.`}),
+              `) = ${N(-c)} + `, B(A,{aria:"number added to the right side", why: balWhy(a, sq, "right")})] });
+    steps.push({ label: "Factor the trinomial inside the parentheses as a perfect square. Combine the numbers on the right side.", oneLine: true,
+      parts: [`${N(a)}(`, B(linAns(h),{aria:"binomial", why: () => `The number in the binomial is the half you found, ${N(-h)}.`}), ")^2 = ",
+              B(a*q,{aria:"right side", why: rightWhy(-c, A)})] });
+    steps.push({ label: `Divide both sides by ${N(a)}.`, oneLine: true,
+      parts: [`(${lin(h)})^2 = `, F([N(a*q)], [N(a)]), " = ", B(q,{aria:"right side divided by a"})],
+      hint: `${N(a*q)} ÷ ${P(a)} = ${N(q)}.` });
+  }
+  if(q < 0){ complexTail(steps, h, q); return steps; }
+  const s = Math.sqrt(q), [f, r] = sqf(q);
+  const move = h > 0 ? `Add ${N(h)} to both sides.` : `Subtract ${N(-h)} from both sides.`;
+  if(Number.isInteger(s)){
+    steps.push({ label: `Take the square root of both sides. Remember ±: both ${s} and ${MINUS}${s} square to ${q}.`, oneLine: true,
+      parts: [`${lin(h)} = ±`, B(s,{aria:"square root"})], hint: `${s}^2 = ${q}, so ${rt(q)} = ${s}.` });
+    steps.push({ label: `Get x by itself. ${move}`, oneLine: true,
+      parts: ["x = ", B(h,{aria:"number"}), " ± ", B(s,{aria:"square root"})],
+      hint: `${lin(h)} = ±${s}. ${move.replace("both sides", "both sides")} The ±${s} stays.` });
+    steps.push({ label: "Find both solutions: one with +, one with −.",
+      parts: ["x = ", B(h + s,{group:"x",aria:"first solution"}), SP + "or" + SP + "x = ", B(h - s,{group:"x",aria:"second solution"})],
+      hint: `${N(h)} + ${s} = ${N(h + s)} and ${N(h)} ${MINUS} ${s} = ${N(h - s)}.` });
+  } else {
+    steps.push({ label: "Take the square root of both sides. Remember ±.", oneLine: true,
+      parts: [`${lin(h)} = ±`, R_(B(q,{aria:"number under the radical"}))],
+      hint: `${q} isn’t a perfect square, so leave it as ±${rt(q)}.` });
+    if(f > 1) steps.push(factorStep(q, 1, q));
+    steps.push({ label: `Get x by itself. ${move}`, oneLine: true,
+      parts: ["x = ", B(h,{aria:"number"}), " ± ", ...(f > 1 ? [B(f,{aria:"number in front of the radical"})] : []), R_(B(r,{aria:"number under the radical"}))],
+      hint: `${lin(h)} = ±${f > 1 ? f : ""}${rt(r)}. ${move}` });
+  }
+  const T = targetSet(h, q);
+  steps.push({ label: "Write the solution set.", parts: [B({ solset: T }, {aria:"solution set", why: setWhy(T)})] });
+  return steps;
+}
+/* exact x-intercepts h − c√r and h + c√r, as text with √{r} (drawn by fmt) */
+function exactRoots(h, q){
+  const [f, r] = sqf(q), c = f === 1 ? "" : String(f);
+  const one = sg => h === 0 ? `${sg < 0 ? MINUS : ""}${c}√{${r}}` : `${N(h)} ${sg < 0 ? MINUS : "+"} ${c}√{${r}}`;
+  return [`(${one(-1)}, 0)`, `(${one(1)}, 0)`];
+}
+function exactBoth(h, q){ const [f, r] = sqf(q); return `(${h === 0 ? "" : N(h) + " "}± ${f === 1 ? "" : f}√{${r}}, 0)`; }
+/* (x − h)^2 = q with q < 0: imaginary solutions h ± bi or h ± ci√r */
+function complexTail(steps, h, q){
+  const n = -q, [f, r] = sqf(n);
+  const move = h > 0 ? `Add ${N(h)} to both sides.` : `Subtract ${N(-h)} from both sides.`;
+  steps.push({ label: "Take the square root of both sides. Remember ±.", oneLine: true,
+    parts: [`${lin(h)} = ±`, R_(B(q,{aria:"number under the radical", why: () => `Take the square root of the whole right side, ${N(q)}. Keep its negative sign.`}))] });
+  steps.push({ label: `The number under the radical is negative, so the square root is imaginary. Since √{${MINUS}1} = i, pull out the i.`, oneLine: true,
+    parts: [`${rt(N(q))} = i`, R_(B(n,{aria:"number under the radical"}))],
+    hint: `√{${N(q)}} = √{${MINUS}1 · ${n}} = √{${MINUS}1} · √{${n}} = i√{${n}}.` });
+  if(r === 1) steps.push({ label: `${n} is a perfect square. Simplify.`, oneLine: true,
+    parts: [`i${rt(n)} = `, B(f,{aria:"number in front of i"}), "i"],
+    hint: `√{${n}} = ${f}, so i√{${n}} = ${f}i.` });
+  else if(f > 1){
+    steps.push(factorStep(n, 1, n));
+    steps.push({ label: "Put the i back in front of the simplified radical.", oneLine: true,
+      parts: [`i${rt(n)} = `, B(f,{aria:"number in front of i"}), "i", R_(B(r,{aria:"number under the radical"}))],
+      hint: `√{${n}} = ${f}√{${r}}, so i√{${n}} = ${f}i√{${r}}.` });
+  }
+  steps.push({ label: `Get x by itself. ${move}`, oneLine: true,
+    parts: ["x = ", B(h,{aria:"real part"}), " ± ", ...(f > 1 ? [B(f,{aria:"number in front of i"})] : []), "i", ...(r > 1 ? [R_(B(r,{aria:"number under the radical"}))] : [])],
+    hint: `${lin(h)} = ±${iText(f, r)}. ${move} The ±${iText(f, r)} stays.` });
+  const T = targetSet(h, q);
+  steps.push({ label: "Write the solution set.", parts: [B({ solset: T }, {aria:"solution set", why: setWhy(T)})] });
+}
+function solveProblem(a, h, q){
+  const b = -2*a*h, c = a*(h*h - q), T = targetSet(h, q);
+  if(q < 0) return {
+    prompt: `Solve ${EQ(`${std(a,b,c)} = 0`)} by completing the square.`,
+    ask: { label: "Write the solution set.", parts: [B({ solset: T }, {aria:"solution set", why: setWhy(T)})] },
+    steps: solveSteps(a, h, q),
+    typed: setInputFor(h, q),
+    graph: { type: "parabola", a, h, k: -a*q, eq: `y = ${std(a,b,c)}`,
+             note: `The parabola never crosses the x-axis, so there are no real solutions. The two solutions are imaginary: ${EQ(targetText(h, q))}.` }
+  };
+  const rs = [h - Math.sqrt(q), h + Math.sqrt(q)];
+  const perfect = Number.isInteger(Math.sqrt(q));
+  return {
+    prompt: `Solve ${EQ(`${std(a,b,c)} = 0`)} by completing the square.`,
+    ask: { label: "Write the solution set.", parts: [B({ solset: T }, {aria:"solution set", why: setWhy(T)})] },
+    steps: solveSteps(a, h, q),
+    typed: setInputFor(h, q),
+    graph: { type: "parabola", a, h, k: -a*q, eq: `y = ${std(a,b,c)}`, roots: rs,
+             rootLabels: rs.map(x => perfect ? `(${N(x)}, 0)` : `x ≈ ${N(Math.round(x*100)/100)}`),
+             exact: perfect ? null : exactRoots(h, q), exactBoth: perfect ? null : exactBoth(h, q),
+             note: `The x-intercepts are the solutions: ${EQ(targetText(h, q))}.` }
+  };
+}
+
+const LEVELS = [
+  {
+    id: "vertex-a1",
+    name: "Level 1: Find the vertex (a = 1)",
+    badge: { name: "Square It", glyph: "( )^2" },
+    intro: "Move the constant, complete the square, and keep both sides balanced. Then read the vertex (h, k) from graphing form.",
+    example: {
+      prompt: "Find the vertex of y = x^2 + 6x + 5.",
+      rows: [
+        { work: "y + (−5) = x^2 + 6x + 5 + (−5)", note: "Move the constant to the left side: add −5 to both sides." },
+        { work: "y − 5 = x^2 + 6x + ___", note: "Leave a blank where the number that completes the square will go." },
+        { work: "{{6|2}} = 3 → (3)^2 = 9", note: "Take half of b, then square it." },
+        { work: "y − 5 + 9 = x^2 + 6x + 9", note: "Add 9 to both sides to keep the equation balanced." },
+        { work: "y + 4 = (x + 3)^2", note: "Left side: −5 + 9 = 4. Right side is a perfect square. The 3 is the half of b you found." },
+        { work: "y + 4 + (−4) = (x + 3)^2 + (−4)", note: "Get y by itself: add −4 to both sides." },
+        { work: "y = (x + 3)^2 − 4", note: "Graphing form. x + 3 = x − (−3), so h = −3." },
+        { work: "Vertex: (−3, −4)", note: "" }
+      ]
+    },
+    generate(){
+      const b = 2*nz(-6,6), c = nz(-10,10), h = -b/2, k = c - (b/2)**2;
+      return { prompt: `Find the vertex of ${EQ(`y = ${std(1,b,c)}`)} by completing the square.`,
+        ask: { label: "Write the vertex.", parts: ["Vertex: (", B(h,{aria:"x-coordinate of the vertex"}), ", ", B(k,{aria:"y-coordinate of the vertex"}), ")"] },
+        steps: squareSteps(1, b, c),
+        graph: { type: "parabola", a: 1, h, k, eq: `y = ${std(1,b,c)} = ${vform(1,h,k)}`, note: `Vertex: (${N(h)}, ${N(k)})` } };
+    }
+  },
+  {
+    id: "vertex-a",
+    name: "Level 2: Find the vertex (a ≠ 1)",
+    badge: { name: "Square It: a ≠ 1", glyph: "a( )^2" },
+    intro: "Same balancing steps as Level 1, but factor a out of the right side first. Then complete the square inside the parentheses.",
+    example: {
+      prompt: "Find the vertex of y = 2x^2 − 8x + 5.",
+      rows: [
+        { work: "y + (−5) = 2x^2 − 8x + 5 + (−5)", note: "Move the constant to the left side: add −5 to both sides." },
+        { work: "y − 5 = 2(x^2 − 4x + ___)", note: "Factor a = 2 out of the right side. −8 ÷ 2 = −4, which is even. Leave a blank." },
+        { work: "{{−4|2}} = −2 → (−2)^2 = 4", note: "Half of the x-coefficient inside, squared." },
+        { work: "y − 5 + 8 = 2(x^2 − 4x + 4)", note: "The 4 is inside the parentheses, so it is multiplied by 2. You really added 2 · 4 = 8 to the right side, so add 8 to the left side." },
+        { work: "y + 3 = 2(x − 2)^2", note: "Left side: −5 + 8 = 3. Right side: a perfect square. The −2 is the half you found." },
+        { work: "y + 3 + (−3) = 2(x − 2)^2 + (−3)", note: "Get y by itself: add −3 to both sides." },
+        { work: "y = 2(x − 2)^2 − 3", note: "Graphing form: h = 2 and k = −3." },
+        { work: "Vertex: (2, −3)", note: "" }
+      ]
+    },
+    generate(){
+      let a, m;
+      do { a = pick([2,-2,3,-3,4,-4]); m = 2*nz(-4,4); } while(Math.abs(a*m) > 24);
+      const b = a*m, c = nz(-12,12), h = -m/2, k = c - a*(m/2)**2;
+      return { prompt: `Find the vertex of ${EQ(`y = ${std(a,b,c)}`)} by completing the square.`,
+        ask: { label: "Write the vertex.", parts: ["Vertex: (", B(h,{aria:"x-coordinate of the vertex"}), ", ", B(k,{aria:"y-coordinate of the vertex"}), ")"] },
+        steps: squareSteps(a, b, c),
+        graph: { type: "parabola", a, h, k, eq: `y = ${std(a,b,c)} = ${vform(a,h,k)}`, note: `Vertex: (${N(h)}, ${N(k)})` } };
+    }
+  },
+  {
+    id: "max-height",
+    name: "Level 3: Maximum height (a < 0)",
+    badge: { name: "Peak Performer", glyph: "max" },
+    intro: "When something is thrown or launched, its height is a quadratic with a negative a, so the parabola opens down and the vertex is the highest point. Complete the square, using the Level 2 steps, to find the maximum height and when it happens.",
+    example: {
+      prompt: "A ball is thrown straight up from a 5-foot platform. Its height in feet after t seconds is h(t) = −16t^2 + 64t + 5. Find the maximum height and when it happens.",
+      rows: [
+        { work: "h(t) + (−5) = −16t^2 + 64t + 5 + (−5)", note: "Move the constant to the left side: add −5 to both sides." },
+        { work: "h(t) − 5 = −16(t^2 − 4t + ___)", note: "Factor a = −16 out of the right side. 64 ÷ (−16) = −4. Dividing by a negative flips the sign." },
+        { work: "{{−4|2}} = −2 → (−2)^2 = 4", note: "Half of the t-coefficient inside, squared." },
+        { work: "h(t) − 5 + (−64) = −16(t^2 − 4t + 4)", note: "The 4 is multiplied by −16, so you really added −16 · 4 = −64 to the right side. Add −64 to the left side." },
+        { work: "h(t) − 69 = −16(t − 2)^2", note: "Left side: −5 + (−64) = −69. Right side: a perfect square." },
+        { work: "h(t) − 69 + 69 = −16(t − 2)^2 + 69", note: "Get h(t) by itself: add 69 to both sides." },
+        { work: "h(t) = −16(t − 2)^2 + 69", note: "Graphing form. The vertex is (2, 69)." },
+        { work: "Maximum height: 69 feet at t = 2 seconds", note: "a = −16 is negative, so the parabola opens down and the vertex is the highest point. The first number is the time, the second is the height." }
+      ]
+    },
+    generate(){ return heightProblem(); }
+  },
+  {
+    id: "circle",
+    name: "Level 4: Circles in graphing form",
+    badge: { name: "Full Circle", glyph: "(h, k)" },
+    intro: "Complete the square twice, once for x and once for y. Then read the center (h, k) and radius r from (x − h)^2 + (y − k)^2 = r^2.",
+    example: {
+      prompt: "Find the center and radius of x^2 − 4x + y^2 + 6y − 23 = 0.",
+      rows: [
+        { work: "x^2 − 4x + y^2 + 6y − 23 + 23 = 0 + 23", note: "Move the constant to the right side: add 23 to both sides." },
+        { work: "(x^2 − 4x + ___) + (y^2 + 6y + ___) = 23", note: "Group the x-terms and the y-terms. Leave a blank in each group." },
+        { work: "{{−4|2}} = −2 → (−2)^2 = 4", note: "x-group: half of the x-coefficient, squared." },
+        { work: "{{6|2}} = 3 → (3)^2 = 9", note: "y-group: half of the y-coefficient, squared." },
+        { work: "(x^2 − 4x + 4) + (y^2 + 6y + 9) = 23 + 4 + 9", note: "You added 4 and 9 to the left side, so add both to the right side." },
+        { work: "(x − 2)^2 + (y + 3)^2 = 36", note: "Each group is a perfect square. 23 + 4 + 9 = 36." },
+        { work: "Center: (2, −3), r = √{36} = 6", note: "h and k are the opposites of the numbers in the binomials. r^2 = 36, so r = 6." }
+      ]
+    },
+    generate(){
+      let h, k, r;
+      do { h = nz(-6,6); k = nz(-6,6); r = rint(2,9); } while(h*h + k*k - r*r === 0);
+      return { prompt: `Find the center and radius of ${EQ(circleEq(h,k,r))} by completing the square.`,
+        ask: { label: "Write the center and the radius.",
+               parts: ["Center: (", B(h,{aria:"h"}), ", ", B(k,{aria:"k"}), ")" + SP + SP + "Radius: r = ", B(r,{aria:"radius"})] },
+        steps: circleSteps(h, k, r),
+        graph: { type: "circle", h, k, r, eq: `(${lin(h)})^2 + (${lin(k,"y")})^2 = ${r*r}`, note: `Center (${N(h)}, ${N(k)}), radius ${r}` } };
+    }
+  },
+  {
+    id: "solve-int",
+    name: "Level 5: Solve, whole-number solutions",
+    badge: { name: "Solution Set", glyph: "{ , }" },
+    intro: "Complete the square to solve. Then take the square root of both sides, and remember ±. Write the answer as a solution set, like {−2, 6}.",
+    example: {
+      prompt: "Solve x^2 − 4x − 12 = 0 by completing the square.",
+      rows: [
+        { work: "x^2 − 4x − 12 + 12 = 0 + 12", note: "Move the constant to the right side: add 12 to both sides." },
+        { work: "x^2 − 4x + ___ = 12 + ___", note: "Leave a blank on each side." },
+        { work: "{{−4|2}} = −2 → (−2)^2 = 4", note: "Take half of b, then square it." },
+        { work: "x^2 − 4x + 4 = 12 + 4", note: "Add 4 to both sides to keep the equation balanced." },
+        { work: "(x − 2)^2 = 16", note: "Left side: a perfect square. Right side: 12 + 4 = 16." },
+        { work: "x − 2 = ±4", note: "Square root of both sides. Both 4 and −4 square to 16, so write ±." },
+        { work: "x = 2 ± 4", note: "Add 2 to both sides." },
+        { work: "x = 6 or x = −2", note: "2 + 4 = 6 and 2 − 4 = −2." },
+        { work: "{−2, 6}", note: "The solution set. Either order is fine." }
+      ]
+    },
+    generate(){
+      let h, s;
+      do { h = nz(-6,6); s = rint(1,9); } while(s === Math.abs(h) || Math.abs(h*h - s*s) > 60);
+      return solveProblem(1, h, s*s);
+    }
+  },
+  {
+    id: "solve-rad",
+    name: "Level 6: Solve, radical solutions",
+    badge: { name: "Radical Roots", glyph: "±√" },
+    intro: "Same steps as Level 5, but the right side isn’t a perfect square. Simplify the radical and write the solutions as a ± √b or a ± c√b.",
+    example: {
+      prompt: "Solve x^2 + 6x − 39 = 0 by completing the square.",
+      rows: [
+        { work: "x^2 + 6x − 39 + 39 = 0 + 39", note: "Move the constant to the right side: add 39 to both sides." },
+        { work: "{{6|2}} = 3 → (3)^2 = 9", note: "Take half of b, then square it." },
+        { work: "x^2 + 6x + 9 = 39 + 9", note: "Add 9 to both sides." },
+        { work: "(x + 3)^2 = 48", note: "Left side: a perfect square. Right side: 39 + 9 = 48." },
+        { work: "x + 3 = ±√{48}", note: "48 isn’t a perfect square, so leave the radical. Remember ±." },
+        { work: "√{48} = √{16 · 3}", note: "Simplify the radical. 16 is the largest perfect square that divides evenly into 48." },
+        { work: "= 4√{3}", note: "√{16} = 4 comes out front. 3 has no perfect square factor, so it stays under the radical." },
+        { work: "Another route: √{48} = √{4 · 12} = 2√{12}", note: "A smaller perfect square works too, but 12 still has a perfect square inside it." },
+        { work: "2√{12} = 2√{4 · 3} = 2 · 2√{3} = 4√{3}", note: "Keep going: √{4} = 2 comes out, then multiply the numbers out front. Same answer, more steps." },
+        { work: "x = −3 ± 4√{3}", note: "Subtract 3 from both sides." },
+        { work: "{−3 ± 4√{3}}", note: "The solution set. You can also write ⟦{−3 + 4√{3}, −3 − 4√{3}}⟧." }
+      ]
+    },
+    generate(){
+      const SF = [2,3,5,6,7,10,11,13,14,15,17,19,21,22,23];
+      let h, q;
+      do {
+        h = nz(-7,7);
+        q = Math.random() < .5 ? rint(2,4)**2 * pick([2,3,5,6,7]) : pick(SF);
+      } while(Math.abs(h*h - q) > 80);
+      return solveProblem(1, h, q);
+    }
+  },
+  {
+    id: "solve-complex",
+    name: "Level 7: Solve, imaginary solutions",
+    badge: { name: "Imaginary Roots", glyph: "± i" },
+    intro: "Same steps as Level 6, but the right side ends up negative. No real number squared is negative, so there are no real solutions. Use √{−1} = i to write the two imaginary solutions, like {3 ± 2i}.",
+    example: {
+      prompt: "Solve x^2 − 6x + 13 = 0 by completing the square.",
+      rows: [
+        { work: "x^2 − 6x + 13 − 13 = 0 − 13", note: "Move the constant to the right side: add −13 to both sides." },
+        { work: "{{−6|2}} = −3 → (−3)^2 = 9", note: "Take half of b, then square it." },
+        { work: "x^2 − 6x + 9 = −13 + 9", note: "Add 9 to both sides." },
+        { work: "(x − 3)^2 = −4", note: "The right side is negative. No real number squared is negative, so there are no real solutions." },
+        { work: "x − 3 = ±√{−4}", note: "Take the square root of both sides anyway. Remember ±." },
+        { work: "√{−4} = i√{4} = 2i", note: "√{−1} = i, so √{−4} = √{−1} · √{4} = i · 2 = 2i." },
+        { work: "x = 3 ± 2i", note: "Add 3 to both sides." },
+        { work: "{3 ± 2i}", note: "The solution set: two imaginary solutions. The graph of y = x^2 − 6x + 13 never crosses the x-axis." },
+        { work: "Another example: √{−12} = i√{12} = i√{4 · 3} = 2i√{3}", note: "When the number under the radical isn’t a perfect square, pull out the i, then simplify the radical the usual way." }
+      ]
+    },
+    generate(){
+      let h, n;
+      do {
+        h = nz(-7,7);
+        const kind = Math.random();
+        n = kind < .5 ? pick([4,9,16,25,36,49]) : kind < .75 ? pick([2,3,5,6,7,10,11,13]) : pick([8,12,18,20,24,27,32,45,48,50]);
+      } while(h*h + n > 90);
+      return solveProblem(1, h, -n);
+    }
+  },
+  {
+    id: "solve-a",
+    name: "Level 8: Solve when a ≠ 1",
+    badge: { name: "Square Master", glyph: "a( )^2 = " },
+    intro: "Move the constant, factor a out of the left side, and complete the square inside. Then divide both sides by a and solve.",
+    example: {
+      prompt: "Solve 2x^2 + 12x − 30 = 0 by completing the square.",
+      rows: [
+        { work: "2x^2 + 12x − 30 + 30 = 0 + 30", note: "Move the constant to the right side: add 30 to both sides." },
+        { work: "2(x^2 + 6x + ___) = 30", note: "Factor a = 2 out of the left side. 12 ÷ 2 = 6, which is even. Leave a blank." },
+        { work: "{{6|2}} = 3 → (3)^2 = 9", note: "Half of the x-coefficient inside, squared." },
+        { work: "2(x^2 + 6x + 9) = 30 + 18", note: "The 9 is multiplied by the 2 out front, so you really added 2 · 9 = 18 to the left side. Add 18 to the right side." },
+        { work: "2(x + 3)^2 = 48", note: "A perfect square inside. 30 + 18 = 48." },
+        { work: "(x + 3)^2 = {{48|2}} = 24", note: "Divide both sides by 2." },
+        { work: "x + 3 = ±√{24}", note: "Square root of both sides. Remember ±." },
+        { work: "√{24} = √{4 · 6} = 2√{6}", note: "Simplify the radical: 4 is the largest perfect square in 24, and √{4} = 2 comes out front." },
+        { work: "x = −3 ± 2√{6}", note: "Subtract 3 from both sides." },
+        { work: "{−3 ± 2√{6}}", note: "The solution set." }
+      ]
+    },
+    generate(){
+      const SF = [2,3,5,6,7,10,11,13,14,15];
+      let a, h, q;
+      do {
+        a = pick([2,2,3,3,4,5,-2,-3]); h = nz(-5,5);
+        const kind = Math.random();
+        q = kind < 1/3 ? rint(1,6)**2 : kind < 2/3 ? pick(SF) : rint(2,3)**2 * pick([2,3,5]);
+      } while(Math.sqrt(q) === Math.abs(h) || Math.abs(2*a*h) > 40 || Math.abs(a*(h*h - q)) > 120);
+      return solveProblem(a, h, q);
+    }
+  }
+];
+
+/* =================================================================
+   SHARED MACHINERY — adapted from the template for this activity
+   ================================================================= */
+const TEACHER_HASH = "07bfe79e654de8803f0a45b8df0559a19e7f6bfba1f093881dad684ddcd836e4"; // SHA-256 only; plain passphrase never stored
+const NEED = ACTIVITY.correctForBadge;
+const KEY = s => `${ACTIVITY.id}:${s}`;
+
+function load(name, fallback){
+  try { const v = localStorage.getItem(KEY(name)); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(name, value){
+  try { localStorage.setItem(KEY(name), JSON.stringify(value)); } catch(e){}
+}
+let progress = load("progress", { completed: [], counts: {} });
+if(!Array.isArray(progress.completed)) progress.completed = [];
+if(!progress.counts || typeof progress.counts !== "object") progress.counts = {};
+let teacher = load("teacher", false);
+const LV = id => LEVELS.find(l => l.id === id);
+const earned = id => progress.completed.includes(id);
+const shown = id => teacher || earned(id);           // teacher mode shows every badge
+const countOf = id => progress.counts[id] || 0;
+function addCorrect(id){
+  progress.counts[id] = countOf(id) + 1;
+  let got = false;
+  if(progress.counts[id] >= NEED && !earned(id)){ progress.completed.push(id); got = true; }
+  save("progress", progress);
+  return got;
+}
+
+/* ---- formatting: ^ superscript, {{a|b}} fraction, √{n} radical ---- */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const RADSVG = '<svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 11.5 L2.8 10 L5.3 19.5 L10 0"/></svg>';
+const radHTML = inner => `<span class="rad"><span class="sr">square root of </span>${RADSVG}<span class="rb">${inner.replace(/ · /g, '<span class="op">·</span>')}</span></span>`;
+function fmt(s){
+  return esc(s)
+    .replace(/\{\{([^|{}]*)\|([^{}]*)\}\}/g, '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>')
+    .replace(/√\{([^{}]*)\}/g, (_, inner) => radHTML(inner))
+    .replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>")
+    .replace(/\^([A-Za-z0-9]+)/g, "<sup>$1</sup>")
+    .replace(/_([A-Za-z0-9]+)/g, "<sub>$1</sub>")
+    .replace(/\u27E6/g, '<span class="nw">').replace(/\u27E7/g, "</span>");
+}
+
+/* ---- answer checking ---- */
+function normTxt(s){
+  return String(s).toLowerCase().replace(/\s+/g,"").replace(/[−–—]/g,"-").replace(/[·×*]/g,"")
+    .replace(/\^\(([a-z0-9.]+)\)/g, "^$1")
+    .replace(/\+-/g,"-").replace(/-\+/g,"-").replace(/--/g,"+").replace(/^\+/,"");
+}
+function parseNum(s){
+  const t = normTxt(s).replace(/^\((.*)\)$/, "$1");
+  if(/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(t)) return Number(t);
+  const m = t.match(/^([+-]?)(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(m){ const d = Number(m[3]); return d === 0 ? NaN : (m[1] === "-" ? -1 : 1) * Number(m[2]) / d; }
+  return NaN;
+}
+function blankOK(val, spec){
+  if(spec.solset) return setStatus(val, spec.solset).status === "ok";
+  if(spec.poly){ const q = parsePoly(val); return !!q.c && q.c.every((v, i) => Math.abs(v - spec.poly[i]) < 1e-9); }
+  if(spec.num !== undefined){ const x = parseNum(val); return !isNaN(x) && Math.abs(x - spec.num) < 1e-6; }
+  const n = normTxt(val);
+  return n !== "" && spec.ex.some(a => normTxt(a) === n);
+}
+
+/* ---- exponent-box math field ---- */
+function mathField(onEnter, label){
+  const wrap = document.createElement("span");
+  wrap.className = "mathfield";
+  const size = inp => inp.style.width = Math.max(inp.classList.contains("exp") ? 1.5 : 1.6, inp.value.length + .6) + "ch";
+  function seg(isExp, after){
+    const inp = document.createElement("input");
+    inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","off"); inp.spellcheck = false;
+    inp.setAttribute("aria-label", isExp ? "exponent" : label);
+    if(isExp) inp.classList.add("exp");
+    after ? after.after(inp) : wrap.append(inp);
+    size(inp);
+    inp.addEventListener("input", () => {
+      wrap.classList.remove("wrong");
+      if(inp.value.includes("^")){
+        const [l, ...r] = inp.value.split("^");
+        inp.value = l; size(inp);
+        if(!isExp){ const e = seg(true, inp); e.value = r.join(""); size(e); e.focus(); }
+        return;
+      }
+      size(inp);
+    });
+    inp.addEventListener("keydown", ev => {
+      if(ev.key === "Enter"){ ev.preventDefault(); onEnter(); return; }
+      if(ev.key === "^" && !isExp){ ev.preventDefault(); seg(true, inp).focus(); return; }
+      const atEnd = inp.selectionStart === inp.value.length;
+      if(isExp && (ev.key === "ArrowRight" && atEnd || ev.key === "Tab" && !ev.shiftKey)){
+        ev.preventDefault();
+        let next = inp.nextElementSibling;
+        if(!next || next.classList.contains("exp")) next = seg(false, inp);
+        next.focus(); next.setSelectionRange(0,0);
+        return;
+      }
+      if(ev.key === "Backspace" && inp.value === "" && inp.previousElementSibling){
+        ev.preventDefault();
+        const prev = inp.previousElementSibling; inp.remove();
+        prev.focus(); prev.setSelectionRange(prev.value.length, prev.value.length);
+      }
+    });
+    return inp;
+  }
+  const first = seg(false);
+  wrap.addEventListener("click", e => { if(e.target === wrap) wrap.lastElementChild.focus(); });
+  return {
+    el: wrap,
+    focus: () => first.focus(),
+    value: () => [...wrap.children].map(i => i.classList.contains("exp") ? (i.value ? `^(${i.value})` : "") : i.value).join(""),
+    mark: ok => { wrap.classList.toggle("right", ok); wrap.classList.toggle("wrong", !ok);
+                  if(ok) [...wrap.children].forEach(i => i.disabled = true); },
+    disable: () => [...wrap.children].forEach(i => i.disabled = true)
+  };
+}
+
+/* ---- typed polynomial box ---- */
+function polyField(onEnter, label, v){
+  const wrap = document.createElement("span");
+  wrap.className = "mathfield poly";
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","off");
+  inp.spellcheck = false; inp.setAttribute("aria-label", label);
+  const showEl = document.createElement("span"); showEl.className = "polyshow"; showEl.hidden = true;
+  wrap.append(inp, showEl);
+  const prev = document.createElement("div");
+  prev.className = "polyprev"; prev.setAttribute("aria-live", "polite");
+  inp.addEventListener("input", () => {
+    wrap.classList.remove("wrong");
+    const q2 = parsePoly(v ? inp.value.replace(/t/gi, "x") : inp.value);
+    prev.innerHTML = q2.c ? `Reads as: <b class="nw">${fmt(v ? swapVars(polyText(q2.c)) : polyText(q2.c))}</b>` : "";
+  });
+  inp.addEventListener("keydown", ev => { if(ev.key === "Enter"){ ev.preventDefault(); onEnter(); } });
+  wrap.addEventListener("click", () => inp.focus());
+  return {
+    el: wrap, preview: prev,
+    focus: () => inp.focus(),
+    value: () => v ? inp.value.replace(/t/gi, "x") : inp.value,
+    mark: ok => {
+      wrap.classList.toggle("right", ok); wrap.classList.toggle("wrong", !ok);
+      if(ok){ const pt = polyText(parsePoly(v ? inp.value.replace(/t/gi, "x") : inp.value).c); showEl.innerHTML = fmt(v ? swapVars(pt) : pt); showEl.hidden = false; inp.hidden = true; inp.disabled = true; prev.remove(); }
+    },
+    disable: () => { inp.disabled = true; }
+  };
+}
+
+/* ---- solution-set box: { ... } with ± and √ keys and a live preview ---- */
+function solsetField(onEnter, label, target){
+  const imag = target && isImag(target);
+  const TIP = imag ? "Type +- for ±, sqrt for √, and i for i. Separate solutions with a comma."
+                   : "Type +- for ± and sqrt for √. Separate solutions with a comma.";
+  const wrap = document.createElement("span");
+  wrap.className = "mathfield solf";
+  wrap.innerHTML = `<span class="br" aria-hidden="true">{</span>`;
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","off");
+  inp.spellcheck = false; inp.setAttribute("aria-label", label);
+  const showEl = document.createElement("span"); showEl.className = "solshow"; showEl.hidden = true;
+  const close = document.createElement("span"); close.className = "br"; close.setAttribute("aria-hidden","true"); close.textContent = "}";
+  wrap.append(inp, showEl, close);
+  const prev = document.createElement("div"); prev.className = "solprev";
+  const keys = [["±","±","plus or minus"],["√","√","square root"]].concat(imag ? [["i","i","i"]] : []);
+  keys.forEach(([t, ins, al]) => {
+    const k = document.createElement("button"); k.type = "button"; k.className = "key"; k.textContent = t; k.setAttribute("aria-label", "Insert " + al);
+    k.onclick = () => {
+      const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? inp.value.length;
+      inp.setRangeText(ins, a, b, "end"); inp.focus(); inp.dispatchEvent(new Event("input"));
+    };
+    prev.append(k);
+  });
+  const reads = document.createElement("span"); reads.className = "reads"; reads.setAttribute("aria-live","polite");
+  reads.innerHTML = TIP;
+  prev.append(reads);
+  inp.addEventListener("input", () => {
+    wrap.classList.remove("wrong");
+    const t = setPretty(inp.value);
+    reads.innerHTML = t ? `Reads as: <b class="nw">${fmt(t)}</b>` : TIP;
+  });
+  inp.addEventListener("keydown", ev => { if(ev.key === "Enter"){ ev.preventDefault(); onEnter(); } });
+  wrap.addEventListener("click", e => { if(e.target === wrap) inp.focus(); });
+  return {
+    el: wrap, preview: prev,
+    focus: () => inp.focus(),
+    value: () => inp.value,
+    mark: ok => {
+      wrap.classList.toggle("right", ok); wrap.classList.toggle("wrong", !ok);
+      if(ok){ showEl.innerHTML = fmt(setPretty(inp.value).slice(1,-1)); showEl.hidden = false; inp.hidden = true; inp.disabled = true; prev.remove(); }
+    },
+    disable: () => { inp.disabled = true; prev.querySelectorAll("button").forEach(b => b.disabled = true); }
+  };
+}
+
+/* ---- one-line steps: never wrap; shrink the text a little if too wide ---- */
+function keepOnOneLine(el){
+  el.classList.add("oneline");
+  const fit = () => {
+    if(!el.isConnected){ window.removeEventListener("resize", fit); return; }
+    el.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 14){ fs -= .5; el.style.fontSize = fs + "px"; }
+  };
+  el.addEventListener("input", fit);
+  window.addEventListener("resize", fit);
+  requestAnimationFrame(fit);
+}
+
+/* ---- graphs (drawn after a problem is finished) ---- */
+let clipN = 0;
+function niceStep(range){ const raw = range/7; for(const s of [1,2,5,10,20,50,100]) if(s >= raw) return s; return 200; }
+function gridAxes(X, Y, x0, x1, lo, hi, W, H, m, ticksAbove = false){
+  const tx = niceStep(x1 - x0), ty = niceStep(hi - lo);
+  const gx = (x1 - x0) <= 24 ? 1 : tx, gy = (hi - lo) <= 24 ? 1 : ty;
+  let s = "";
+  for(let x = Math.ceil(x0/gx)*gx; x <= x1; x += gx) s += `<line class="gr" x1="${X(x)}" x2="${X(x)}" y1="${m}" y2="${H-m}"/>`;
+  for(let y = Math.ceil(lo/gy)*gy; y <= hi; y += gy) s += `<line class="gr" y1="${Y(y)}" y2="${Y(y)}" x1="${m}" x2="${W-m}"/>`;
+  const axY = (lo <= 0 && hi >= 0) ? Y(0) : null, axX = (x0 <= 0 && x1 >= 0) ? X(0) : null;
+  if(axY !== null) s += `<line class="ax" x1="${m}" x2="${W-m}" y1="${axY}" y2="${axY}"/>`;
+  if(axX !== null) s += `<line class="ax" y1="${m}" y2="${H-m}" x1="${axX}" x2="${axX}"/>`;
+  const ly = axY === null ? H - 3 : ticksAbove ? axY - 6 : Math.min(axY + 15, H - 3);
+  for(let x = Math.ceil(x0/tx)*tx; x <= x1; x += tx) if(x !== 0 && X(x) > m + 6 && X(x) < W - m - 6)
+    s += `<text class="tick" x="${X(x)}" y="${ly}" text-anchor="middle">${N(x)}</text>`;
+  const roomLeft = axX !== null && axX - m >= 28;
+  const lx = axX === null ? m + 2 : roomLeft ? axX - 5 : axX + 5, anchor = roomLeft ? "end" : "start";
+  for(let y = Math.ceil(lo/ty)*ty; y <= hi; y += ty) if(y !== 0 && Y(y) > m + 14 && Y(y) < H - m - 4)
+    s += `<text class="tick" x="${lx}" y="${Y(y) + 4}" text-anchor="${anchor}">${N(y)}</text>`;
+  return { s, axY };
+}
+function drawParabola(svg, g){
+  const W = 320, H = 300, m = 10;
+  const xs = [g.h, ...(g.roots || [])];
+  const span = Math.max(5, ...xs.map(x => Math.abs(x - g.h) + 1.5));
+  let x0 = Math.floor(g.h - span), x1 = Math.ceil(g.h + span);
+  if(x0 >= 0 && x0 <= 3) x0 = -1;
+  if(x1 <= 0 && x1 >= -3) x1 = 1;
+  let lo = Math.min(0, g.k), hi = Math.max(0, g.k);
+  const pad = Math.max(2, (hi - lo)*.12);
+  if(g.a > 0){ lo -= pad; hi = Math.max(hi + 2, lo + 12); } else { hi += Math.max(pad, (hi - lo)*.22); lo = Math.min(lo - 2, hi - 12); }
+  if(!g.roots && !g.ctx && g.a*g.k > 0){        // no x-intercepts: show the axis plus the whole cup
+    const K = Math.abs(g.k), room = Math.max(2, K*.15), far = K + Math.max(10, K*1.5);
+    if(g.a > 0){ lo = -room; hi = far; } else { hi = room; lo = -far; }
+  }
+  if(g.ctx){                                     // height vs. time: from launch until it lands, ground to just above the peak
+    const T = g.h + Math.sqrt(-g.k/g.a);
+    x0 = 0; x1 = Math.ceil(T + .25); lo = -g.k*.07; hi = g.k*1.3;
+  }
+  if(g.roots){                                   // room around the x-axis for the intercept labels and the pill
+    const room = (hi - lo)*(g.exact ? .42 : .2);
+    if(g.a > 0) hi = Math.max(hi, room); else lo = Math.min(lo, -room);
+  }
+  const X = x => m + (x - x0)*(W - 2*m)/(x1 - x0), Y = y => H - m - (y - lo)*(H - 2*m)/(hi - lo);
+  const f = x => g.a*(x - g.h)**2 + g.k;
+  const id = "clip" + (++clipN);
+  const ga = gridAxes(X, Y, x0, x1, lo, hi, W, H, m, !!g.exact && g.a < 0);
+  let s = `<defs><clipPath id="${id}"><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}"/></clipPath></defs>` + ga.s;
+  const xv = X(g.h), lab = `${g.v || "x"} = ${N(g.h)}`, w = lab.length*7.6 + 14;
+  const px = Math.min(Math.max(xv - w/2, m + 2), W - m - 2 - w);
+  s += `<line class="sym" x1="${xv}" x2="${xv}" y1="${m}" y2="${H-m}"/>
+        <rect class="pill" x="${px}" y="${m + 4}" width="${w}" height="22" rx="11"/>
+        <text class="pilltext" x="${px + w/2}" y="${m + 20}" text-anchor="middle">${lab}</text>`;
+  let d = "";
+  for(let i = 0; i <= 160; i++){ const x = x0 + (x1 - x0)*i/160; d += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(f(x)).toFixed(1); }
+  s += `<g clip-path="url(#${id})"><path class="curve draw" pathLength="1" d="${d}"/></g>`;
+  g.overlay = [];
+  if(g.roots && ga.axY !== null && g.exact){
+    /* exact labels sit on the empty side of the axis (away from the curve) and extend inward
+       from each intercept; if they would overlap, the second one moves out a row */
+    const wd = t => t.replace(/√\{/g,"√").replace(/[{}]/g,"").length*7.3 + 14;
+    const up = g.a > 0, rowY = n => ga.axY + (up ? -(17 + 23*n) : 17 + 23*n);
+    const pos = g.roots.map((r, i) => {
+      const w = wd(g.exact[i]);
+      let cx = i === 0 ? X(r) + 2 + w/2 : X(r) - 2 - w/2;
+      cx = Math.min(Math.max(cx, m + 2 + w/2), W - m - 2 - w/2);
+      return { cx, w };
+    });
+    const clash = Math.abs(pos[0].cx - pos[1].cx) < (pos[0].w + pos[1].w)/2 + 4;
+    if(clash){
+      /* close intercepts: one shared label (h ± c√r, 0) between them, with a line to each dot */
+      const both = g.exactBoth;
+      const w = wd(both), cx = Math.min(Math.max(X(g.h), m + 2 + w/2), W - m - 2 - w/2), cy = rowY(1);
+      g.roots.forEach(r => {
+        s += `<line class="lead" x1="${X(r)}" y1="${ga.axY + (up ? -6 : 6)}" x2="${cx}" y2="${cy + (up ? 9 : -9)}"/>`;
+      });
+      g.overlay.push({ x: cx/W, y: cy/H, html: fmt(both) });
+    } else {
+      g.roots.forEach((r, i) => g.overlay.push({ x: pos[i].cx/W, y: rowY(0)/H, html: fmt(g.exact[i]) }));
+    }
+    g.roots.forEach(r => { s += `<circle class="root" cx="${X(r)}" cy="${ga.axY}" r="6"/>`; });
+  } else if(g.roots && ga.axY !== null){
+    g.roots.forEach((r, i) => {
+      const near = Math.abs(X(g.roots[0]) - X(g.roots[1])) < 90;   // close roots: split the labels left and right
+      s += `<circle class="root" cx="${X(r)}" cy="${ga.axY}" r="6"/>
+            <text class="lbl" x="${X(r)}" y="${ga.axY + (near ? (i === 0 ? -12 : 24) : (g.a > 0 ? -12 : 24))}" text-anchor="${near ? (i === 0 ? "end" : "start") : "middle"}">${esc(g.rootLabels ? g.rootLabels[i] : `(${N(r)}, 0)`)}</text>`;
+    });
+  }
+  const vx = X(g.h), vy = Y(g.k), right = vx < W - 110;
+  const ty2 = Math.min(Math.max(g.a > 0 ? vy + 20 : vy - 10, m + 40), H - m - 4);
+  s += `<circle class="vtx" cx="${vx}" cy="${vy}" r="7"/>
+        <text class="lbl" x="${right ? vx + 10 : vx - 10}" y="${ty2}" text-anchor="${right ? "start" : "end"}">(${N(g.h)}, ${N(g.k)})</text>`;
+  svg.innerHTML = s;
+  svg.setAttribute("aria-label", `Graph of ${g.eq.replace(/\^2/g,"²")}: parabola opening ${g.a > 0 ? "up" : "down"} with vertex (${N(g.h)}, ${N(g.k)})` +
+    (g.roots ? `, crossing the x-axis at ${(g.exact || g.rootLabels).map(t => t.replace(/√\{(\d+)\}/g, " square root of $1")).join(" and ")}` : ""));
+}
+function drawCircle(svg, g){
+  const W = 300, H = 300, m = 10;
+  const half = g.r + 1.5;
+  let x0 = Math.floor(g.h - half), x1 = Math.ceil(g.h + half), lo = Math.floor(g.k - half), hi = Math.ceil(g.k + half);
+  const span = Math.max(x1 - x0, hi - lo);
+  x1 = x0 + span; hi = lo + span;
+  const X = x => m + (x - x0)*(W - 2*m)/span, Y = y => H - m - (y - lo)*(H - 2*m)/span;
+  const sc = (W - 2*m)/span;
+  const ga = gridAxes(X, Y, x0, x1, lo, hi, W, H, m);
+  const cx = X(g.h), cy = Y(g.k);
+  let s = ga.s + `<circle class="curve draw" pathLength="1" cx="${cx}" cy="${cy}" r="${g.r*sc}"/>
+    <line class="rline" x1="${cx}" y1="${cy}" x2="${cx + g.r*sc}" y2="${cy}"/>
+    <text class="lbl" x="${cx + g.r*sc/2}" y="${cy - 8}" text-anchor="middle">r = ${g.r}</text>
+    <circle class="vtx" cx="${cx}" cy="${cy}" r="7"/>
+    <text class="lbl" x="${cx}" y="${cy + 24}" text-anchor="middle">(${N(g.h)}, ${N(g.k)})</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+  svg.setAttribute("aria-label", `Graph of a circle with center (${N(g.h)}, ${N(g.k)}) and radius ${g.r}`);
+}
+function graphFigure(g){
+  const fig = document.createElement("figure");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 320 300"); svg.setAttribute("role", "img");
+  g.type === "circle" ? drawCircle(svg, g) : drawParabola(svg, g);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = `${fmt(g.eq)}<br><strong>${fmt(g.note)}</strong>${g.axes ? `<br>${fmt(g.axes)}` : ""}`;
+  const wrap = document.createElement("div"); wrap.className = "gwrap";
+  wrap.append(svg);
+  (g.overlay || []).forEach(o => {
+    const d = document.createElement("div"); d.className = "glbl"; d.setAttribute("aria-hidden", "true");
+    d.style.left = (o.x*100) + "%"; d.style.top = (o.y*100) + "%"; d.innerHTML = o.html;
+    wrap.append(d);
+  });
+  fig.append(wrap, cap);
+  return fig;
+}
+
+/* ---- badges ---- */
+const medal = (lv, on) => `<span class="medal ${on ? "on" : ""}" aria-hidden="true"><span class="g">${fmt(lv.badge.glyph)}</span></span>`;
+function shelfHTML(){
+  const got = LEVELS.filter(l => shown(l.id)).length;
+  return `<section class="shelf" aria-label="Badges">
+    <h2>Your badges</h2>
+    <ul>${LEVELS.map(l => `<li class="${shown(l.id) ? "on" : ""}">${medal(l, shown(l.id))}<span>${fmt(l.badge.name)}${shown(l.id) ? "" : '<span class="sr"> (not earned yet)</span>'}</span></li>`).join("")}</ul>
+    <p class="count">${got} of ${LEVELS.length} badges earned</p></section>`;
+}
+
+/* ---- views ---- */
+const app = document.getElementById("app");
+document.getElementById("title").textContent = ACTIVITY.title;
+document.getElementById("subtitle").textContent = ACTIVITY.subtitle;
+document.title = ACTIVITY.title;
+const tabL = document.getElementById("tabLevels"), tabT = document.getElementById("tabTeacher");
+tabL.onclick = () => showMap();
+tabT.onclick = () => showTeacher();
+function selectTab(t){ tabL.setAttribute("aria-selected", t === "L"); tabT.setAttribute("aria-selected", t === "T"); }
+function refreshFlag(){ document.getElementById("teacherFlag").hidden = !teacher; }
+
+function showMap(){
+  selectTab("L"); refreshFlag();
+  app.innerHTML = shelfHTML() +
+    `<p class="lead">Every level is open. Solve ${NEED} problems correctly on the first try to earn a level’s badge.</p><ul class="levels"></ul>`;
+  const ul = app.querySelector("ul.levels");
+  LEVELS.forEach(lv => {
+    const li = document.createElement("li");
+    const done = shown(lv.id);
+    const sub = done ? "Badge earned. Practice again anytime."
+              : `${fmt(lv.intro)}${countOf(lv.id) ? ` <strong>(${countOf(lv.id)} of ${NEED} done)</strong>` : ""}`;
+    li.innerHTML = `<button class="level-btn ${done ? "done" : ""}">${medal(lv, done)}
+      <span><span class="level-name">${fmt(lv.name)}</span><br><span class="level-sub">${sub}</span></span></button>`;
+    li.querySelector("button").onclick = () => showLevel(lv.id);
+    ul.append(li);
+  });
+}
+
+function showLevel(id){
+  selectTab("L"); refreshFlag();
+  const lv = LV(id);
+  app.innerHTML = `
+    <button class="back">Back to levels</button>
+    <div class="lvhead">${medal(lv, shown(id))}<div><h2>${fmt(lv.name)}</h2><p class="intro">${fmt(lv.intro)}</p></div></div>
+    <details class="example" ${shown(id) ? "" : "open"}>
+      <summary>Worked example</summary>
+      <div class="ex-prompt">${fmt(lv.example.prompt)}</div>
+      <div class="ex-grid"><div class="h">Work</div><div class="h">Commentary</div>
+        ${lv.example.rows.map(r => `<div class="w">${fmt(r.work)}</div><div class="n">${fmt(r.note)}</div>`).join("")}
+      </div>
+    </details>
+    <section class="card" aria-label="Practice"><div class="meter"></div><div id="problem"></div></section>
+    <div id="winBox"></div>`;
+  app.querySelector(".back").onclick = showMap;
+
+  const meter = app.querySelector(".meter");
+  const drawMeter = () => {
+    const c = Math.min(countOf(id), NEED);
+    meter.innerHTML = shown(id)
+      ? `<span>Badge earned. Keep practicing as long as you like.</span>`
+      : `<span>First-try problems:</span>${Array.from({length: NEED}, (_, k) => `<span class="dot ${k < c ? "on" : ""}"></span>`).join("")}<span>${c} of ${NEED}</span>`;
+  };
+  drawMeter();
+  let cur = null;
+
+  function nextProblem(){
+    cur = lv.generate();
+    const box = app.querySelector("#problem");
+    box.innerHTML = `<p class="prompt">${fmt(cur.prompt)}</p>
+      <p class="howto">Right on the first try counts toward your badge. If your answer isn’t right, you’ll work through the steps.</p>
+      <div id="work"></div>`;
+    firstTry(cur, box.querySelector("#work"));
+  }
+
+  function renderParts(parts, el, blanks, onEnter){
+    parts.forEach(p => {
+      if(typeof p === "string"){
+        const s = document.createElement("span"); s.innerHTML = fmt(p); el.append(s);
+      } else if(p.frac){
+        const f = document.createElement("span"); f.className = "frac";
+        const nu = document.createElement("span"); nu.className = "num";
+        const de = document.createElement("span"); de.className = "den";
+        renderParts(p.frac[0], nu, blanks, onEnter); renderParts(p.frac[1], de, blanks, onEnter);
+        f.append(nu, de); el.append(f);
+      } else if(p.rad){
+        const r = document.createElement("span"); r.className = "rad";
+        r.innerHTML = `<span class="sr">square root of </span>${RADSVG}`;
+        const inn = document.createElement("span"); inn.className = "rb";
+        renderParts(p.rad, inn, blanks, onEnter); r.append(inn); el.append(r);
+      } else if(p.bal){
+        const g = document.createElement("span"); g.className = "bal" + (p.bal.le ? " le" : "");
+        [p.bal.top[0], "=", p.bal.top[1], p.bal.add[0], "", p.bal.add[1]].forEach((c, n) => {
+          const cell = document.createElement("span"); cell.className = "bc c" + (n % 3);
+          renderParts([].concat(c), cell, blanks, onEnter); g.append(cell);
+        });
+        el.append(g);
+      } else if(p.echo){
+        const e = document.createElement("span"); e.className = "echo"; e.dataset.echo = p.echo; e.textContent = "?";
+        el.append(e);
+      } else if(p.blank){
+        const mf = p.solset ? solsetField(onEnter, p.aria, p.solset) : p.poly ? polyField(onEnter, p.aria, p.v) : mathField(onEnter, p.aria || `blank ${blanks.length + 1}`);
+        blanks.push({ spec: p, mf, ok: false, used: false });
+        el.append(mf.el);
+      }
+    });
+  }
+
+  /* builds one step's box; returns pieces so first-try and walkthrough can share it */
+  function buildStep(st, cls){
+    const div = document.createElement("div");
+    div.className = "step" + (cls ? " " + cls : "");
+    const polyPart = st.parts.find(p => p && p.poly), hasPoly = !!polyPart, pv = (polyPart && polyPart.v) || "x";
+    div.innerHTML = `${st.note ? `<div class="chain-note">${fmt(st.note)}</div>` : ""}<div class="step-label">${fmt(st.label)}</div>${st.pre ? `<div class="pre"><span class="nw">${fmt(st.pre)}</span></div>` : ""}<div class="line"></div>
+      <div class="row act"></div>${hasPoly ? `<div class="mf-tip">Type ${pv}<sup>2</sup> as <strong>${pv}^2</strong> (Shift + 6, then 2). Terms can go in any order.</div>` : ""}
+      <div class="feedback" role="status" aria-live="polite"></div>`;
+    const blanks = [], lineEl = div.querySelector(".line");
+    const box = { div, blanks, lineEl, fb: div.querySelector(".feedback"), act: div.querySelector(".act"), onEnter: () => {} };
+    renderParts(st.parts, lineEl, blanks, () => box.onEnter());
+    blanks.forEach(b => { if(b.mf.preview) lineEl.after(b.mf.preview); });
+    lineEl.querySelectorAll("[data-echo]").forEach(e => {
+      const src = blanks.find(b => b.spec.id === e.dataset.echo);
+      if(src) src.mf.el.addEventListener("input", () => { const v = src.mf.value().trim(); e.innerHTML = v ? fmt(v.replace(/-/g, MINUS)) : "?"; });
+    });
+    return box;
+  }
+  /* grades every unfinished blank; returns {all, unsimp} */
+  function grade(box){
+    const vals = box.blanks.map(b => b.mf.value());
+    let unsimp = false;
+    box.blanks.forEach((b, i) => {
+      if(b.ok) return;
+      const cands = b.spec.group ? box.blanks.filter(o => o.spec.group === b.spec.group) : [b];
+      const hit = cands.find(o => !o.used && blankOK(vals[i], o.spec));
+      if(hit){ hit.used = true; b.ok = true; b.mf.mark(true); }
+      else {
+        if(b.spec.solset && setStatus(vals[i], b.spec.solset).status === "unsimp") unsimp = true;
+        b.mf.mark(false);
+      }
+    });
+    return { all: box.blanks.every(b => b.ok), unsimp, vals };
+  }
+  const emptyBlank = box => box.blanks.some(b => !b.ok && normTxt(b.mf.value()) === "");
+  const say = t => fmt(t).replace("§TIP", ` Type a square with <strong>^2</strong> (Shift + 6, then 2).`);
+
+  /* ---- the first-try question ---- */
+  function firstTry(p, work){
+    const box = buildStep(p.ask, "first");
+    const chk = document.createElement("button"); chk.className = "btn"; chk.textContent = "Check";
+    const help = document.createElement("button"); help.className = "btn alt"; help.textContent = "Walk me through it";
+    box.act.append(chk, help);
+    work.append(box.div);
+    const toWalk = msg => {
+      box.blanks.forEach(b => b.mf.disable()); chk.remove(); help.remove();
+      box.fb.className = "feedback bad"; box.fb.innerHTML = msg;
+      const h = document.createElement("div"); h.className = "walk-head"; h.textContent = "Let’s work through it step by step.";
+      work.append(h);
+      runSteps(p.steps, work);
+    };
+    box.onEnter = () => {
+      if(emptyBlank(box)){ box.fb.className = "feedback bad"; box.fb.innerHTML = `<span class="hint">Fill in every box, then check.</span>`; return; }
+      const r = grade(box);
+      if(r.all){
+        box.div.classList.add("ok"); chk.remove(); help.remove();
+        box.fb.className = "feedback good"; box.fb.textContent = "Correct on the first try!";
+        finishProblem(true);
+      } else if(r.unsimp){
+        box.fb.className = "feedback bad";
+        box.fb.innerHTML = `Almost. <span class="hint">${say(unsimpMsg(box.blanks.find(b => b.spec.solset).spec.solset))}</span>`;
+        box.blanks[0].mf.focus();
+      } else {
+        const right = box.blanks.filter(b => b.ok).length;
+        toWalk(`Not yet.${right ? ` <span class="hint">The green boxes are right.</span>` : ""}`);
+      }
+    };
+    chk.onclick = box.onEnter;
+    help.onclick = () => toWalk(`<span class="hint">Here are the steps. This one won’t count toward your badge, but it’s good practice.</span>`);
+    box.blanks[0].mf.focus();
+  }
+
+  /* ---- the walkthrough ---- */
+  function runSteps(steps, container){
+    let k = 0;
+    const doStep = () => {
+      const st = steps[k];
+      const box = buildStep(st);
+      const btn = document.createElement("button"); btn.className = "btn"; btn.textContent = "Check";
+      box.onEnter = () => {
+        if(emptyBlank(box)){ box.fb.className = "feedback bad"; box.fb.innerHTML = `<span class="hint">Fill in every blank, then check.</span>`; return; }
+        let r, res = null;
+        if(st.check){                                   // self-checking step (radical chain)
+          res = st.check(box.blanks.map(b => parseNum(b.mf.value())));
+          box.blanks.forEach((b, n) => {                // a miss only marks the boxes at fault, and every box stays editable
+            if(res.ok){ b.ok = true; b.mf.mark(true); }
+            else { b.ok = !res.bad.includes(n); b.mf.el.classList.toggle("wrong", !b.ok); }
+          });
+          r = { all: res.ok };
+        } else r = grade(box);
+        if(r.all){
+          box.div.classList.add("ok"); btn.remove();
+          const tip = box.div.querySelector(".mf-tip"); if(tip) tip.remove();
+          box.fb.className = "feedback good";
+          if(res && res.note) box.fb.innerHTML = fmt(res.note); else box.fb.textContent = "Correct";
+          box.lineEl.scrollLeft = 0;
+          if(res && res.insert) steps.splice(k + 1, 0, ...res.insert);
+          k++;
+          if(k < steps.length) doStep(); else finishProblem(false);
+        } else if(res){
+          box.fb.className = "feedback bad";
+          box.fb.innerHTML = `Not yet. <span class="hint">${fmt(res.hint)}</span>`;
+          const firstWrong = box.blanks.find(b => !b.ok); if(firstWrong) firstWrong.mf.focus();
+        } else {
+          box.fb.className = "feedback bad";
+          const msgs = [];
+          box.blanks.forEach((b, i) => { if(!b.ok && b.spec.why) [].concat(b.spec.why(r.vals[i], box.blanks) || []).forEach(m => msgs.push(m)); });
+          box.fb.innerHTML = `Not yet. <span class="hint">${
+            !msgs.length ? fmt(st.hint || "Check your work and try again.")
+            : msgs.length === 1 ? say(msgs[0])
+            : say(msgs[0]) + "<ul>" + msgs.slice(1).map(m => `<li>${say(m)}</li>`).join("") + "</ul>"}</span>`;
+          const firstWrong = box.blanks.find(b => !b.ok); if(firstWrong) firstWrong.mf.focus();
+        }
+      };
+      btn.onclick = box.onEnter;
+      box.act.append(btn);
+      container.append(box.div);
+      if(st.oneLine) keepOnOneLine(box.lineEl);
+      box.blanks[0].mf.focus();
+    };
+    doStep();
+  }
+
+  function finishProblem(clean){
+    const wasDone = earned(id);
+    const got = clean ? addCorrect(id) : false;
+    drawMeter();
+    const work = app.querySelector("#work");
+    const after = document.createElement("div");
+    after.className = "after";
+    after.innerHTML = clean
+      ? (wasDone || teacher ? "<strong>Correct on the first try.</strong>" : `<strong>Correct on the first try.</strong> That counts toward your badge (${Math.min(countOf(id), NEED)} of ${NEED}).`)
+      : "<strong>Done.</strong> This one doesn’t count toward the badge, but you don’t lose anything. Try another.";
+    after.append(graphFigure(cur.graph));
+    work.append(after);
+    if(got) showWin();
+    const nb = document.createElement("button");
+    nb.className = "btn"; nb.textContent = clean ? "Next problem" : "Try another problem";
+    nb.style.marginTop = "10px";
+    nb.onclick = () => { app.querySelector("#winBox").innerHTML = ""; nextProblem(); };
+    work.append(nb);
+    nb.focus({ preventScroll: true });
+  }
+
+  function showWin(){
+    const wb = app.querySelector("#winBox");
+    const left = LEVELS.filter(l => !earned(l.id));
+    if(!left.length){
+      wb.innerHTML = `<div class="win final" role="status"><h2>Every badge earned</h2>
+        <p>You can complete the square to find a vertex, write a circle in graphing form, and solve quadratics.</p>
+        ${shelfHTML()}<div class="row"><button class="btn alt" data-map>Back to levels</button></div></div>`;
+    } else {
+      wb.innerHTML = `<div class="win" role="status">${medal(lv, true)}<div><h2>Badge earned: ${fmt(lv.badge.name)}</h2>
+        <p style="margin:0 0 10px">${left.length} badge${left.length === 1 ? "" : "s"} left to earn.</p>
+        <div class="row"><button class="btn alt" data-map>Back to levels</button></div></div></div>`;
+    }
+    wb.querySelector("[data-map]").onclick = showMap;
+  }
+
+  nextProblem();
+}
+
+async function sha256(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+function showTeacher(){
+  selectTab("T"); refreshFlag();
+  app.innerHTML = `<section class="teacher">
+    <h2>Teacher</h2>
+    ${teacher ? `
+      <p>Teacher mode is on. Every badge is shown as earned on this device only.</p>
+      <div class="row"><button class="btn" id="off">Turn off teacher mode</button>
+      <button class="btn alt" id="reset">Reset progress on this device</button></div>
+      <p class="feedback" id="msg" role="status"></p>` : `
+      <p>Every level is already open to students. Enter the passphrase to show every badge as earned on this device (for demonstrations) and to reset progress.</p>
+      <div class="row"><input type="password" id="pw" aria-label="Passphrase">
+      <button class="btn" id="go">Unlock</button></div>
+      <p class="feedback" id="msg" role="status"></p>`}
+    <p class="note">Progress and badges are saved in this browser. Students on a different device or browser start fresh.</p>
+  </section>`;
+  const msg = document.getElementById("msg");
+  if(teacher){
+    document.getElementById("off").onclick = () => { teacher = false; save("teacher", false); showTeacher(); };
+    document.getElementById("reset").onclick = () => {
+      progress = { completed: [], counts: {} }; save("progress", progress);
+      msg.className = "feedback good"; msg.textContent = "Progress reset.";
+    };
+  } else {
+    const pw = document.getElementById("pw");
+    const tryUnlock = async () => {
+      try {
+        if(await sha256(pw.value.trim().toLowerCase()) === TEACHER_HASH){
+          teacher = true; save("teacher", true); showTeacher();
+        } else { msg.className = "feedback bad"; msg.textContent = "That passphrase doesn’t match."; }
+      } catch(e){ msg.className = "feedback bad"; msg.textContent = "Unlocking needs the https version of this page."; }
+    };
+    document.getElementById("go").onclick = tryUnlock;
+    pw.addEventListener("keydown", e => { if(e.key === "Enter") tryUnlock(); });
+  }
+}
+
+showMap();
+</script>
+</body>
+</html>
